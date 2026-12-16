@@ -1,0 +1,53 @@
+id: devops-cloud
+title: DevOps and cloud
+kind: tech
+audience: For automating CI/CD, containers, cloud infrastructure, and reliability.
+description: A practical track from Linux networking, Docker, and reverse proxies to cloud IAM/VPCs, Terraform IaC, Kubernetes, CI/CD, and Prometheus/Grafana observability.
+reviewedBy: Waymark Core
+lastReviewed: "2026-12-16"
+sections:
+  - sectionId: terminal-and-shell
+    orderHint: 10
+    minPath: true
+  - sectionId: git-basics
+    orderHint: 20
+    minPath: true
+  - sectionId: linux-fundamentals
+    orderHint: 30
+    minPath: true
+  - sectionId: networking-and-dns
+    orderHint: 40
+    minPath: true
+  - sectionId: http-and-the-web
+    orderHint: 50
+    minPath: true
+  - sectionId: testing-fundamentals
+    orderHint: 60
+    minPath: true
+  - sectionId: docker-containers
+    orderHint: 70
+    minPath: true
+  - sectionId: reverse-proxies-and-tls
+    orderHint: 80
+    minPath: true
+  - sectionId: ci-cd-basics
+    orderHint: 90
+    minPath: true
+  - sectionId: cloud-compute-storage-iam
+    orderHint: 100
+    minPath: true
+  - sectionId: infrastructure-as-code-terraform
+    orderHint: 110
+    minPath: true
+  - sectionId: kubernetes-core
+    orderHint: 120
+    minPath: false
+  - sectionId: monitoring-prometheus-grafana
+    orderHint: 130
+    minPath: true
+  - sectionId: devops-deployment-project
+    orderHint: 140
+    minPath: true
+  - sectionId: devops-readiness-checkpoint
+    orderHint: 150
+    minPath: false

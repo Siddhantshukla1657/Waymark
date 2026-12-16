@@ -1,0 +1,71 @@
+id: cybersecurity
+title: Cybersecurity
+kind: tech
+audience: For defensive blue-team operations and offensive red-team testing.
+description: Starts with a shared foundation in Linux, networking, cryptography, web security, and packet analysis before forking into Red Team (offensive pentesting) and Blue Team (SOC & detection engineering) tracks.
+reviewedBy: Waymark Core
+lastReviewed: "2026-12-16"
+tracks:
+  - id: red-team
+    title: Red team (Offensive security)
+    description: Enumeration, web exploitation, privilege escalation, and pentest reporting.
+  - id: blue-team
+    title: Blue team (Defensive / SOC)
+    description: Log telemetry, Sigma detection rules, incident response, and threat hunting.
+sections:
+  - sectionId: terminal-and-shell
+    orderHint: 10
+    minPath: true
+  - sectionId: linux-fundamentals
+    orderHint: 20
+    minPath: true
+  - sectionId: networking-and-dns
+    orderHint: 30
+    minPath: true
+  - sectionId: http-and-the-web
+    orderHint: 40
+    minPath: true
+  - sectionId: web-security-owasp
+    orderHint: 50
+    minPath: true
+  - sectionId: cyber-security-foundations
+    orderHint: 60
+    minPath: true
+  - sectionId: cyber-cryptography-and-tls
+    orderHint: 70
+    minPath: true
+  - sectionId: cyber-traffic-analysis-wireshark
+    orderHint: 80
+    minPath: true
+  - sectionId: cyber-red-recon-enumeration
+    orderHint: 90
+    minPath: true
+    trackId: red-team
+  - sectionId: cyber-red-web-exploitation
+    orderHint: 100
+    minPath: true
+    trackId: red-team
+  - sectionId: cyber-red-privilege-escalation
+    orderHint: 110
+    minPath: true
+    trackId: red-team
+  - sectionId: cyber-red-pentest-report-project
+    orderHint: 120
+    minPath: true
+    trackId: red-team
+  - sectionId: cyber-blue-siem-and-logs
+    orderHint: 90
+    minPath: true
+    trackId: blue-team
+  - sectionId: cyber-blue-incident-response
+    orderHint: 100
+    minPath: true
+    trackId: blue-team
+  - sectionId: cyber-blue-threat-hunting-drills
+    orderHint: 110
+    minPath: true
+    trackId: blue-team
+  - sectionId: cyber-blue-soc-detection-project
+    orderHint: 120
+    minPath: true
+    trackId: blue-team

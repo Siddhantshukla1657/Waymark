@@ -1,0 +1,80 @@
+id: frontend
+title: Frontend engineer
+kind: tech
+audience: For building accessible, responsive interfaces and client web apps.
+description: A structured path from semantic HTML, CSS Grid/Flexbox, and core JavaScript to TypeScript, React, WCAG accessibility, Next.js rendering, and web performance.
+reviewedBy: Waymark Core
+lastReviewed: "2026-12-16"
+sections:
+  - sectionId: terminal-and-shell
+    orderHint: 10
+    minPath: true
+  - sectionId: git-basics
+    orderHint: 20
+    minPath: true
+  - sectionId: networking-and-dns
+    orderHint: 30
+    minPath: true
+  - sectionId: http-and-the-web
+    orderHint: 40
+    minPath: true
+  - sectionId: semantic-html
+    orderHint: 50
+    minPath: true
+  - sectionId: css-layout-and-responsive
+    orderHint: 60
+    minPath: true
+  - sectionId: responsive-layout-drills
+    orderHint: 70
+    minPath: true
+  - sectionId: javascript-core-and-dom
+    orderHint: 80
+    minPath: true
+  - sectionId: async-js-and-fetch
+    orderHint: 90
+    minPath: true
+  - sectionId: typescript-for-frontend
+    orderHint: 100
+    minPath: true
+  - sectionId: react-components-and-state
+    orderHint: 110
+    minPath: true
+  - sectionId: forms-routing-and-data-fetching
+    orderHint: 120
+    minPath: true
+  - sectionId: tailwind-and-design-systems
+    orderHint: 130
+    minPath: true
+  - sectionId: web-accessibility-wcag
+    orderHint: 140
+    minPath: true
+  - sectionId: testing-fundamentals
+    orderHint: 150
+    minPath: true
+  - sectionId: frontend-ui-testing
+    orderHint: 160
+    minPath: true
+  - sectionId: web-security-owasp
+    orderHint: 170
+    minPath: true
+  - sectionId: frontend-web-app-project
+    orderHint: 180
+    minPath: true
+  - sectionId: nextjs-and-rendering-patterns
+    orderHint: 190
+    minPath: false
+  - sectionId: web-performance-and-vitals
+    orderHint: 200
+    minPath: false
+  - sectionId: state-architecture-and-caching
+    orderHint: 210
+    minPath: false
+  - sectionId: browser-storage-and-offline
+    orderHint: 220
+    minPath: false
+  - sectionId: ci-cd-basics
+    orderHint: 230
+    minPath: false
+  - sectionId: frontend-readiness-checkpoint
+    orderHint: 240
+    minPath: false

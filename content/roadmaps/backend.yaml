@@ -1,0 +1,86 @@
+id: backend
+title: Backend engineer
+kind: tech
+audience: For students and developers building APIs, databases, and server-side systems.
+description: A grounded, step-by-step path from terminal and HTTP basics to production PostgreSQL APIs, security, caching, containers, and system design.
+reviewedBy: Waymark Core
+lastReviewed: "2026-12-16"
+sections:
+  - sectionId: terminal-and-shell
+    orderHint: 10
+    minPath: true
+  - sectionId: git-basics
+    orderHint: 20
+    minPath: true
+  - sectionId: linux-fundamentals
+    orderHint: 30
+    minPath: true
+  - sectionId: networking-and-dns
+    orderHint: 40
+    minPath: true
+  - sectionId: http-and-the-web
+    orderHint: 50
+    minPath: true
+  - sectionId: backend-language-core
+    orderHint: 60
+    minPath: true
+  - sectionId: sql-fundamentals
+    orderHint: 70
+    minPath: true
+  - sectionId: data-modeling
+    orderHint: 80
+    minPath: true
+  - sectionId: sql-query-drills
+    orderHint: 90
+    minPath: true
+  - sectionId: rest-api-design
+    orderHint: 100
+    minPath: true
+  - sectionId: validation-and-error-handling
+    orderHint: 110
+    minPath: true
+  - sectionId: auth-sessions-and-jwt
+    orderHint: 120
+    minPath: true
+  - sectionId: orm-and-migrations
+    orderHint: 130
+    minPath: true
+  - sectionId: testing-fundamentals
+    orderHint: 140
+    minPath: true
+  - sectionId: api-integration-testing
+    orderHint: 150
+    minPath: true
+  - sectionId: web-security-owasp
+    orderHint: 160
+    minPath: true
+  - sectionId: caching-with-redis
+    orderHint: 170
+    minPath: false
+  - sectionId: logging-and-observability
+    orderHint: 180
+    minPath: true
+  - sectionId: docker-containers
+    orderHint: 190
+    minPath: true
+  - sectionId: backend-rest-api-project
+    orderHint: 200
+    minPath: true
+  - sectionId: database-indexing-and-plans
+    orderHint: 210
+    minPath: false
+  - sectionId: transactions-and-concurrency
+    orderHint: 220
+    minPath: false
+  - sectionId: async-jobs-and-queues
+    orderHint: 230
+    minPath: false
+  - sectionId: ci-cd-basics
+    orderHint: 240
+    minPath: false
+  - sectionId: system-design-basics
+    orderHint: 250
+    minPath: false
+  - sectionId: backend-readiness-checkpoint
+    orderHint: 260
+    minPath: false

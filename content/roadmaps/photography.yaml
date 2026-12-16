@@ -1,0 +1,38 @@
+id: photography
+title: Photography
+kind: craft
+audience: For mastering exposure, light, composition, and sensible gear upgrades.
+description: A grounded craft path covering exposure fundamentals, honest INR gear tiers without overspending, composition, natural light, RAW editing, street/portrait drills, and a 10-photo visual story.
+reviewedBy: Draft — Needs practitioner review
+lastReviewed: "2026-12-16"
+sections:
+  - sectionId: photo-exposure-triangle
+    orderHint: 10
+    minPath: true
+  - sectionId: photo-starter-gear
+    orderHint: 20
+    minPath: true
+  - sectionId: photo-composition-and-framing
+    orderHint: 30
+    minPath: true
+  - sectionId: photo-exposure-practice
+    orderHint: 40
+    minPath: true
+  - sectionId: photo-understanding-light
+    orderHint: 50
+    minPath: true
+  - sectionId: photo-lenses-and-focal-lengths
+    orderHint: 60
+    minPath: false
+  - sectionId: photo-raw-editing-workflow
+    orderHint: 70
+    minPath: true
+  - sectionId: photo-street-portrait-drills
+    orderHint: 80
+    minPath: true
+  - sectionId: photo-storytelling-series-project
+    orderHint: 90
+    minPath: true
+  - sectionId: photo-portfolio-checkpoint
+    orderHint: 100
+    minPath: false

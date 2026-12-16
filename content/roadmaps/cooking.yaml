@@ -1,0 +1,38 @@
+id: cooking
+title: Cooking
+kind: craft
+audience: For building core knife, heat, and flavour instincts from scratch.
+description: A practical, non-recipe-memorizing kitchen path covering knife safety, honest INR cookware tiers, aromatic bases, Maillard browning, salt/acid balance, spice tempering, and cooking freely from your pantry.
+reviewedBy: Draft — Needs practitioner review
+lastReviewed: "2026-12-16"
+sections:
+  - sectionId: cooking-knife-skills-and-prep
+    orderHint: 10
+    minPath: true
+  - sectionId: cooking-essential-kitchen-gear
+    orderHint: 20
+    minPath: true
+  - sectionId: cooking-onion-tomato-aromatics-practice
+    orderHint: 30
+    minPath: true
+  - sectionId: cooking-heat-and-browning
+    orderHint: 40
+    minPath: true
+  - sectionId: cooking-salt-acid-fat-balance
+    orderHint: 50
+    minPath: true
+  - sectionId: cooking-tadka-and-spice-blooming
+    orderHint: 60
+    minPath: true
+  - sectionId: cooking-grains-and-pulses
+    orderHint: 70
+    minPath: true
+  - sectionId: cooking-step-up-cookware-gear
+    orderHint: 80
+    minPath: false
+  - sectionId: cooking-weeknight-dinner-project
+    orderHint: 90
+    minPath: true
+  - sectionId: cooking-pantry-improvisation-checkpoint
+    orderHint: 100
+    minPath: false

@@ -1,0 +1,50 @@
+id: data-analyst
+title: Data analyst
+kind: tech
+audience: For turning raw spreadsheets and SQL tables into clear business decisions.
+description: A practical path through spreadsheets, PostgreSQL analytics, Python/pandas data cleaning, applied A/B statistics, visual storytelling, BI dashboards, and business case studies.
+reviewedBy: Waymark Core
+lastReviewed: "2026-12-16"
+sections:
+  - sectionId: terminal-and-shell
+    orderHint: 10
+    minPath: true
+  - sectionId: git-basics
+    orderHint: 20
+    minPath: true
+  - sectionId: spreadsheets-and-pivot-tables
+    orderHint: 30
+    minPath: true
+  - sectionId: sql-fundamentals
+    orderHint: 40
+    minPath: true
+  - sectionId: data-modeling
+    orderHint: 50
+    minPath: true
+  - sectionId: sql-query-drills
+    orderHint: 60
+    minPath: true
+  - sectionId: python-for-data
+    orderHint: 70
+    minPath: true
+  - sectionId: pandas-and-data-cleaning
+    orderHint: 80
+    minPath: true
+  - sectionId: descriptive-stats-and-ab-testing
+    orderHint: 90
+    minPath: true
+  - sectionId: data-visualization-principles
+    orderHint: 100
+    minPath: true
+  - sectionId: bi-dashboards-powerbi-tableau
+    orderHint: 110
+    minPath: true
+  - sectionId: analytics-case-study-project
+    orderHint: 120
+    minPath: true
+  - sectionId: sql-analytics-window-functions
+    orderHint: 130
+    minPath: false
+  - sectionId: data-analyst-readiness-checkpoint
+    orderHint: 140
+    minPath: false

@@ -1,0 +1,53 @@
+id: dsa-interview
+title: DSA and interview prep
+kind: tech
+audience: For structured problem solving and placement or job coding rounds.
+description: A focused progression through complexity analysis, core data structures, graph algorithms, dynamic programming, timed drills, and mock interview readiness.
+reviewedBy: Waymark Core
+lastReviewed: "2026-12-16"
+sections:
+  - sectionId: terminal-and-shell
+    orderHint: 10
+    minPath: true
+  - sectionId: git-basics
+    orderHint: 20
+    minPath: true
+  - sectionId: dsa-complexity-and-big-o
+    orderHint: 30
+    minPath: true
+  - sectionId: dsa-arrays-hashing-two-pointers
+    orderHint: 40
+    minPath: true
+  - sectionId: dsa-stacks-queues-linked-lists
+    orderHint: 50
+    minPath: true
+  - sectionId: dsa-binary-search-and-sorting
+    orderHint: 60
+    minPath: true
+  - sectionId: dsa-recursion-and-backtracking
+    orderHint: 70
+    minPath: true
+  - sectionId: dsa-trees-and-bst
+    orderHint: 80
+    minPath: true
+  - sectionId: dsa-heaps-and-tries
+    orderHint: 90
+    minPath: true
+  - sectionId: dsa-graphs-bfs-dfs
+    orderHint: 100
+    minPath: true
+  - sectionId: dsa-timed-problem-drills
+    orderHint: 110
+    minPath: true
+  - sectionId: dsa-dynamic-programming
+    orderHint: 120
+    minPath: false
+  - sectionId: dsa-shortest-paths-union-find
+    orderHint: 130
+    minPath: false
+  - sectionId: dsa-behavioral-and-lld
+    orderHint: 140
+    minPath: false
+  - sectionId: dsa-mock-interview-checkpoint
+    orderHint: 150
+    minPath: false

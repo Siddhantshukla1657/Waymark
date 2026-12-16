@@ -1,0 +1,35 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Testing
+/coverage
+
+# Next.js & static export output
+/.next/
+/out/
+/build
+
+# TypeScript generated files
+*.tsbuildinfo
+next-env.d.ts
+
+# Local project docs (excluded from GitHub)
+/docs/
+
+# Environment variables
+.env*
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.pem
+.vscode/
+.idea/

@@ -1,0 +1,41 @@
+id: ui-ux
+title: UI/UX design
+kind: tech
+audience: For user research, information architecture, and interface systems.
+description: A craft-focused path from visual hierarchy, typography, and copy-work through user interviews, IA, wireframing, Figma Variables, WCAG contrast, and usability testing.
+reviewedBy: Waymark Core
+lastReviewed: "2026-12-16"
+sections:
+  - sectionId: ui-ux-visual-hierarchy-and-grid
+    orderHint: 10
+    minPath: true
+  - sectionId: ui-ux-typography-and-colour
+    orderHint: 20
+    minPath: true
+  - sectionId: ui-ux-layout-critique-practice
+    orderHint: 30
+    minPath: true
+  - sectionId: ui-ux-user-research-and-interviews
+    orderHint: 40
+    minPath: true
+  - sectionId: ui-ux-information-architecture
+    orderHint: 50
+    minPath: true
+  - sectionId: ui-ux-wireframing-and-flows
+    orderHint: 60
+    minPath: true
+  - sectionId: ui-ux-figma-components-and-tokens
+    orderHint: 70
+    minPath: true
+  - sectionId: ui-ux-accessibility-and-contrast
+    orderHint: 80
+    minPath: true
+  - sectionId: ui-ux-usability-testing-drills
+    orderHint: 90
+    minPath: true
+  - sectionId: ui-ux-case-study-project
+    orderHint: 100
+    minPath: true
+  - sectionId: ui-ux-portfolio-checkpoint
+    orderHint: 110
+    minPath: false

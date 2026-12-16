@@ -1,0 +1,98 @@
+id: full-stack
+title: Full stack engineer
+kind: tech
+audience: For shipping complete web products across UI, API, database, and deployment.
+description: An integrated peer path weaving HTML/CSS/React frontend skills with TypeScript/Node backend APIs, PostgreSQL, auth, testing, and production deployment.
+reviewedBy: Waymark Core
+lastReviewed: "2026-12-16"
+sections:
+  - sectionId: terminal-and-shell
+    orderHint: 10
+    minPath: true
+  - sectionId: git-basics
+    orderHint: 20
+    minPath: true
+  - sectionId: linux-fundamentals
+    orderHint: 25
+    minPath: true
+  - sectionId: networking-and-dns
+    orderHint: 30
+    minPath: true
+  - sectionId: http-and-the-web
+    orderHint: 40
+    minPath: true
+  - sectionId: semantic-html
+    orderHint: 50
+    minPath: true
+  - sectionId: css-layout-and-responsive
+    orderHint: 60
+    minPath: true
+  - sectionId: javascript-core-and-dom
+    orderHint: 70
+    minPath: true
+  - sectionId: async-js-and-fetch
+    orderHint: 80
+    minPath: true
+  - sectionId: backend-language-core
+    orderHint: 90
+    minPath: true
+  - sectionId: sql-fundamentals
+    orderHint: 100
+    minPath: true
+  - sectionId: data-modeling
+    orderHint: 110
+    minPath: true
+  - sectionId: typescript-for-frontend
+    orderHint: 120
+    minPath: true
+  - sectionId: react-components-and-state
+    orderHint: 130
+    minPath: true
+  - sectionId: forms-routing-and-data-fetching
+    orderHint: 140
+    minPath: true
+  - sectionId: tailwind-and-design-systems
+    orderHint: 150
+    minPath: true
+  - sectionId: web-accessibility-wcag
+    orderHint: 160
+    minPath: true
+  - sectionId: rest-api-design
+    orderHint: 170
+    minPath: true
+  - sectionId: validation-and-error-handling
+    orderHint: 180
+    minPath: true
+  - sectionId: auth-sessions-and-jwt
+    orderHint: 190
+    minPath: true
+  - sectionId: orm-and-migrations
+    orderHint: 200
+    minPath: true
+  - sectionId: testing-fundamentals
+    orderHint: 210
+    minPath: true
+  - sectionId: web-security-owasp
+    orderHint: 220
+    minPath: true
+  - sectionId: docker-containers
+    orderHint: 230
+    minPath: true
+  - sectionId: fullstack-auth-and-cors
+    orderHint: 240
+    minPath: true
+  - sectionId: fullstack-deployment-and-envs
+    orderHint: 250
+    minPath: true
+  - sectionId: nextjs-and-rendering-patterns
+    orderHint: 260
+    minPath: false
+  - sectionId: ci-cd-basics
+    orderHint: 270
+    minPath: false
+  - sectionId: fullstack-capstone-project
+    orderHint: 280
+    minPath: true
+  - sectionId: fullstack-readiness-checkpoint
+    orderHint: 290
+    minPath: false
