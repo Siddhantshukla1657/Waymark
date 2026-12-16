@@ -1,0 +1,605 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f2f5f1;
+  --panel: #e7ece5;
+  --panel-hover: #dde4db;
+  --panel-press: #d2dbd0;
+  --line: #c5d0c6;
+  --line-strong: #a9b8ab;
+  --ink: #14342b;
+  --ink-hover: #1f4a3d;
+  --ink-soft: #4d5f58;
+  --notes-ink: #14342b;
+  --done: #2f6b47;
+  --done-hover: #265a3b;
+  --next: #f2b705;
+  --next-ink: #14342b;
+  --next-press: #d9a000;
+  --link: #1f5fa8;
+  --alert: #b3382c;
+  --scrim: rgba(20, 52, 43, 0.48);
+  --blaze-next-border: 1.5px solid var(--ink);
+  --note-code-bg: var(--panel);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f2620;
+    --panel: #163229;
+    --panel-hover: #1d3c31;
+    --panel-press: #24493c;
+    --line: #2c4a3f;
+    --line-strong: #43665a;
+    --ink: #e9f0ea;
+    --ink-hover: #f4f8f5;
+    --ink-soft: #a3b8ae;
+    --notes-ink: #dce6de;
+    --done: #7bd3a0;
+    --done-hover: #96e0b6;
+    --next: #f2b705;
+    --next-ink: #14342b;
+    --next-press: #d9a000;
+    --link: #7fb2f0;
+    --alert: #ff9a8f;
+    --scrim: rgba(5, 16, 13, 0.62);
+    --blaze-next-border: none;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #0f2620;
+  --panel: #163229;
+  --panel-hover: #1d3c31;
+  --panel-press: #24493c;
+  --line: #2c4a3f;
+  --line-strong: #43665a;
+  --ink: #e9f0ea;
+  --ink-hover: #f4f8f5;
+  --ink-soft: #a3b8ae;
+  --notes-ink: #dce6de;
+  --done: #7bd3a0;
+  --done-hover: #96e0b6;
+  --next: #f2b705;
+  --next-ink: #14342b;
+  --next-press: #d9a000;
+  --link: #7fb2f0;
+  --alert: #ff9a8f;
+  --scrim: rgba(5, 16, 13, 0.62);
+  --blaze-next-border: none;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --paper: #f2f5f1;
+  --panel: #e7ece5;
+  --panel-hover: #dde4db;
+  --panel-press: #d2dbd0;
+  --line: #c5d0c6;
+  --line-strong: #a9b8ab;
+  --ink: #14342b;
+  --ink-hover: #1f4a3d;
+  --ink-soft: #4d5f58;
+  --notes-ink: #14342b;
+  --done: #2f6b47;
+  --done-hover: #265a3b;
+  --next: #f2b705;
+  --next-ink: #14342b;
+  --next-press: #d9a000;
+  --link: #1f5fa8;
+  --alert: #b3382c;
+  --scrim: rgba(20, 52, 43, 0.48);
+  --blaze-next-border: 1.5px solid var(--ink);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-panel-hover: var(--panel-hover);
+  --color-panel-press: var(--panel-press);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-ink-soft: var(--ink-soft);
+  --color-notes-ink: var(--notes-ink);
+  --color-done: var(--done);
+  --color-done-hover: var(--done-hover);
+  --color-next: var(--next);
+  --color-next-ink: var(--next-ink);
+  --color-next-press: var(--next-press);
+  --color-link: var(--link);
+  --color-alert: var(--alert);
+  --color-scrim: var(--scrim);
+
+  --font-sans: var(--font-barlow), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-barlow-condensed), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html,
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 120ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 120ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Global accessible focus ring (ui-design.md §3.3 & §10) */
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Type scale roles (ui-design.md §3.2) */
+.type-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 40px;
+  text-wrap: balance;
+}
+
+.type-h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 34px;
+  text-wrap: balance;
+}
+
+.type-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 30px;
+  text-wrap: balance;
+}
+
+.type-h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 25px;
+  text-wrap: balance;
+}
+
+.type-row {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 22px;
+}
+
+.type-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.type-small {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (min-width: 640px) {
+  .type-display {
+    font-size: 44px;
+    line-height: 48px;
+  }
+
+  .type-h1 {
+    font-size: 34px;
+    line-height: 38px;
+  }
+
+  .type-h2 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .type-h3 {
+    font-size: 20px;
+    line-height: 26px;
+  }
+}
+
+/* Tabular numbers for aligned figures */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Blaze system (ui-design.md §4) */
+.waymark-blaze-next {
+  background-color: var(--next);
+  border: var(--blaze-next-border);
+  box-sizing: border-box;
+}
+
+.waymark-blaze-done {
+  background-color: var(--done);
+}
+
+/* Hatched assumed-known timeline segment (ui-design.md §5.6) */
+.timeline-hatched {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--ink-soft) 35%, transparent),
+    color-mix(in srgb, var(--ink-soft) 35%, transparent) 1.5px,
+    transparent 1.5px,
+    transparent 5.5px
+  );
+  background-color: var(--line);
+}
+
+/* Quick notes book-grade typography (ui-design.md §3.2, §5.2, §5.8, §8) */
+.waymark-note {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 29px;
+  max-width: 62ch;
+  border-left: 1px solid var(--line-strong);
+  padding-left: 24px;
+  color: var(--notes-ink);
+  text-wrap: pretty;
+  hanging-punctuation: first allow-end;
+}
+
+.waymark-note-in-panel {
+  --note-code-bg: var(--paper);
+}
+
+@media (min-width: 640px) {
+  .waymark-note {
+    font-size: 19px;
+    line-height: 30px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .waymark-note {
+    line-height: 31px;
+    letter-spacing: 0.005em;
+  }
+}
+
+:root[data-theme="dark"] .waymark-note {
+  line-height: 31px;
+  letter-spacing: 0.005em;
+}
+
+.waymark-note > * + * {
+  margin-top: 16px;
+}
+
+.waymark-note h2,
+.waymark-note h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 25px;
+  color: var(--ink);
+  margin-top: 24px;
+}
+
+@media (min-width: 640px) {
+  .waymark-note h2,
+  .waymark-note h3 {
+    font-size: 20px;
+    line-height: 26px;
+  }
+}
+
+.waymark-note ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.waymark-note ul > li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.waymark-note ul > li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.72em;
+  width: 4px;
+  height: 4px;
+  background-color: var(--ink-soft);
+}
+
+.waymark-note ol {
+  list-style-type: decimal;
+  padding-left: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.waymark-note li + li {
+  margin-top: 8px;
+}
+
+.waymark-note a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.waymark-note code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 22px;
+  background-color: var(--note-code-bg);
+  padding: 2px 4px;
+  border-radius: 2px;
+}
+
+.waymark-note pre {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 22px;
+  background-color: var(--note-code-bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 16px;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+@media (min-width: 640px) {
+  .waymark-note code,
+  .waymark-note pre {
+    font-size: 15px;
+    line-height: 24px;
+  }
+}
+
+.waymark-note pre code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+.waymark-note table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.waymark-note th,
+.waymark-note td {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 12px 8px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.waymark-note th {
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom-color: var(--line-strong);
+}
+
+.waymark-note .waymark-recap {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.waymark-note .waymark-recap h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.waymark-note .waymark-recap ul {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+
+/* Custom square bullet list outside notes (What to learn, Common mistakes) */
+.waymark-square-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.waymark-square-list > li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.waymark-square-list > li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.68em;
+  width: 4px;
+  height: 4px;
+  background-color: var(--ink-soft);
+}
+
+/* Motion choreography (ui-design.md §4.3 & §7) */
+@keyframes blaze-wipe {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes blaze-settle {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes panel-slide-in {
+  from {
+    opacity: 0.9;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheet-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes home-line-draw {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes fade-in-quick {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-blaze-wipe {
+  animation: blaze-wipe 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.animate-blaze-settle {
+  animation: blaze-settle 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.animate-toast-enter {
+  animation: toast-enter 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.animate-panel-slide {
+  animation: panel-slide-in 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.animate-sheet-up {
+  animation: sheet-slide-up 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.animate-preview-swap {
+  animation: fade-in-quick 140ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.animate-home-line {
+  transform-origin: top center;
+  animation: home-line-draw 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* Forced colors support (ui-design.md §5.1 & §10) */
+@media (forced-colors: active) {
+  .waymark-blaze-next,
+  .waymark-blaze-done {
+    border: 1px solid CanvasText !important;
+    forced-color-adjust: none;
+  }
+  .waymark-blaze-next {
+    background-color: Highlight !important;
+  }
+  .waymark-blaze-done {
+    background-color: CanvasText !important;
+  }
+  .trail-line-base {
+    background-color: CanvasText !important;
+    width: 2px !important;
+  }
+  .trail-line-done {
+    background-color: Highlight !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print plan stylesheet (ui-design.md §11) */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: var(--font-sans);
+    font-size: 11pt !important;
+    line-height: 15pt !important;
+    padding: 0 !important;
+  }
+
+  header[data-site-nav],
+  nav[aria-label="Mobile navigation"],
+  aside[aria-label="Roadmap navigation"],
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
