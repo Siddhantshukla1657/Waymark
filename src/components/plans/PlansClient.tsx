@@ -5,15 +5,19 @@ import { useMemo, useState } from "react";
 import { useWaymark } from "@/components/layout/StorageProvider";
 import type { DirectoryRoadmapPreview } from "@/components/home/HomeDirectory";
 import { RoadmapEmblem } from "@/components/ui/Emblems";
+import { Icon } from "@/components/ui/Icons";
 import {
   Dialog,
   IconButton,
   primaryButtonClass,
   secondaryButtonClass,
 } from "@/components/ui/Controls";
-import { computeNextUp } from "@/engine/next-up";
-import { computePlanTimeline } from "@/engine/planner";
-import type { OrderedRoadmapSection } from "@/engine/types";
+import {
+  buildAllSectionsMap,
+  computePlanSummary,
+  computeRoadmapSummary,
+} from "@/engine/plan-summary";
+import { organizePlansForDisplay } from "@/storage/plans";
 import type { StoredPlan } from "@/storage/schema";
 
 interface PlansClientProps {
@@ -26,9 +30,16 @@ export function PlansClient({ roadmaps }: PlansClientProps) {
   const [nameDraft, setNameDraft] = useState("");
   const [confirmDeletePlan, setConfirmDeletePlan] =
     useState<StoredPlan | null>(null);
+  const [expandedMergedIds, setExpandedMergedIds] = useState<
+    Record<string, boolean>
+  >({});
 
   const roadmapById = useMemo(
     () => new Map(roadmaps.map((r) => [r.id, r])),
+    [roadmaps]
+  );
+  const allSectionsById = useMemo(
+    () => buildAllSectionsMap(roadmaps),
     [roadmaps]
   );
 
@@ -69,7 +80,17 @@ export function PlansClient({ roadmaps }: PlansClientProps) {
     );
   }
 
-  const plans = snapshot.plans.plans;
+  const plans = useMemo(
+    () => organizePlansForDisplay(snapshot.plans.plans),
+    [snapshot.plans.plans]
+  );
+
+  function toggleMergedExpanded(planId: string) {
+    setExpandedMergedIds((prev) => ({
+      ...prev,
+      [planId]: !prev[planId],
+    }));
+  }
 
   return (
     <div className="mx-auto max-w-[960px] space-y-8 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
@@ -99,40 +120,26 @@ export function PlansClient({ roadmaps }: PlansClientProps) {
       ) : (
         <ul className="divide-y divide-line border-y border-line">
           {plans.map((plan) => {
-            const primaryRoadmap = roadmapById.get(plan.roadmapIds[0]);
-            const orderedRefs: OrderedRoadmapSection[] = primaryRoadmap
-              ? primaryRoadmap.sections.map((s, idx) => ({
-                  section: s,
-                  orderHint: idx,
-                  minPath: true,
-                  originRoadmaps: [primaryRoadmap.id],
-                }))
-              : [];
-
-            const timeline = computePlanTimeline({
-              sections: orderedRefs,
-              completed: completedMap,
-              assumedKnown: assumedSet,
-              hoursPerWeek: plan.hoursPerWeek,
-              minPathOnly: plan.minPathOnly,
-              deadline: plan.deadline,
-            });
-            const nextUp = computeNextUp(
-              timeline.includedSections.map((p) => p.section),
+            const summary = computePlanSummary(
+              plan,
+              roadmapById,
+              allSectionsById,
               completedMap,
               assumedSet
             );
-            const doneCount = timeline.includedSections.filter((s) =>
-              Object.prototype.hasOwnProperty.call(completedMap, s.section.id)
-            ).length;
-            const totalCount = timeline.includedSections.length;
-            const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+            const primaryRoadmap = roadmapById.get(plan.roadmapIds[0]);
+            const timeline = summary?.timeline;
+            const nextUp = summary?.nextUp;
+            const doneCount = summary?.doneCount ?? 0;
+            const totalCount = summary?.totalCount ?? 0;
+            const pct = summary?.pct ?? 0;
 
             const isMerged = plan.roadmapIds.length >= 2;
+            const isExpanded = Boolean(expandedMergedIds[plan.id]);
             const openHref = isMerged
               ? `/plans/view/?id=${encodeURIComponent(plan.id)}`
               : primaryRoadmap
-                ? nextUp.primary
+                ? nextUp?.primary
                   ? `/roadmaps/${primaryRoadmap.id}/${nextUp.primary.id}/`
                   : `/roadmaps/${primaryRoadmap.id}/`
                 : "/roadmaps/";
@@ -140,103 +147,201 @@ export function PlansClient({ roadmaps }: PlansClientProps) {
             return (
               <li
                 key={plan.id}
-                className="group flex min-h-[88px] flex-wrap items-center justify-between gap-4 py-4 transition-colors duration-120 hover:bg-panel-hover sm:px-3"
+                className="py-4 transition-colors duration-120 sm:px-3"
               >
-                <div className="min-w-0 flex-1 space-y-2">
-                  {renamingId === plan.id ? (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        handleRenameSubmit(plan);
-                      }}
-                      className="flex flex-wrap items-center gap-2"
-                    >
-                      <input
-                        type="text"
-                        value={nameDraft}
-                        onChange={(e) => setNameDraft(e.target.value)}
-                        aria-label="Plan name"
-                        autoFocus
-                        className="min-h-[40px] rounded-[4px] border border-line-strong bg-paper px-3 text-[16px] text-ink"
-                      />
-                      <button
-                        type="submit"
-                        className={`${primaryButtonClass} min-h-[40px] px-4 text-[14px]`}
+                <div className="group flex min-h-[56px] flex-wrap items-center justify-between gap-4">
+                  <div className="min-w-0 flex-1 space-y-2">
+                    {renamingId === plan.id ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleRenameSubmit(plan);
+                        }}
+                        className="flex flex-wrap items-center gap-2"
                       >
-                        Save
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setRenamingId(null)}
-                        className="min-h-[40px] px-3 text-[14px] text-ink-soft hover:text-ink"
-                      >
-                        Cancel
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="flex flex-wrap items-center gap-3">
-                      <div className="flex items-center gap-1.5">
-                        {plan.roadmapIds.map((rid) => (
-                          <RoadmapEmblem key={rid} roadmapId={rid} size={24} />
-                        ))}
+                        <input
+                          type="text"
+                          value={nameDraft}
+                          onChange={(e) => setNameDraft(e.target.value)}
+                          aria-label="Plan name"
+                          autoFocus
+                          className="min-h-[40px] rounded-[4px] border border-line-strong bg-paper px-3 text-[16px] text-ink"
+                        />
+                        <button
+                          type="submit"
+                          className={`${primaryButtonClass} min-h-[40px] px-4 text-[14px]`}
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRenamingId(null)}
+                          className="min-h-[40px] px-3 text-[14px] text-ink-soft hover:text-ink"
+                        >
+                          Cancel
+                        </button>
+                      </form>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        {isMerged && (
+                          <button
+                            type="button"
+                            aria-expanded={isExpanded}
+                            aria-controls={`merged-subplans-${plan.id}`}
+                            aria-label={
+                              isExpanded
+                                ? `Collapse merged plans in ${plan.name}`
+                                : `Expand merged plans in ${plan.name}`
+                            }
+                            onClick={() => toggleMergedExpanded(plan.id)}
+                            className="inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[4px] text-ink-soft transition-colors duration-120 hover:bg-panel-hover hover:text-ink"
+                          >
+                            <Icon
+                              name="chevron-right"
+                              size={18}
+                              className={`transition-transform duration-160 ${
+                                isExpanded ? "rotate-90" : ""
+                              }`}
+                            />
+                          </button>
+                        )}
+                        <div className="flex items-center gap-1.5">
+                          {plan.roadmapIds.map((rid) => (
+                            <RoadmapEmblem key={rid} roadmapId={rid} size={24} />
+                          ))}
+                        </div>
+                        <Link
+                          href={openHref}
+                          className="type-h3 text-ink underline-offset-4 hover:underline"
+                        >
+                          {plan.name}
+                        </Link>
                       </div>
-                      <Link
-                        href={openHref}
-                        className="type-h3 text-ink underline-offset-4 hover:underline"
-                      >
-                        {plan.name}
-                      </Link>
-                    </div>
-                  )}
-
-                  {/* Progress bar */}
-                  {totalCount > 0 && (
-                    <div
-                      aria-hidden="true"
-                      className="h-[4px] max-w-[260px] overflow-hidden rounded-[2px] bg-line"
-                    >
-                      <div
-                        style={{ width: `${pct}%` }}
-                        className="h-full bg-done"
-                      />
-                    </div>
-                  )}
-
-                  <div className="type-small flex flex-wrap gap-x-[12px] text-ink-soft tabular-nums">
-                    <span>
-                      {timeline.allDone
-                        ? "Completed"
-                        : `${timeline.lowWeeks} to ${timeline.highWeeks} weeks at ${plan.hoursPerWeek} hours a week`}
-                    </span>
-                    {nextUp.primary && (
-                      <span className="text-ink">
-                        Next up: {nextUp.primary.title}
-                      </span>
                     )}
+
+                    {/* Progress bar */}
+                    {totalCount > 0 && (
+                      <div
+                        aria-hidden="true"
+                        className={`h-[4px] max-w-[260px] overflow-hidden rounded-[2px] bg-line ${
+                          isMerged ? "sm:ml-[42px]" : ""
+                        }`}
+                      >
+                        <div
+                          style={{ width: `${pct}%` }}
+                          className="h-full bg-done"
+                        />
+                      </div>
+                    )}
+
+                    <div
+                      className={`type-small flex flex-wrap gap-x-[12px] text-ink-soft tabular-nums ${
+                        isMerged ? "sm:ml-[42px]" : ""
+                      }`}
+                    >
+                      {timeline && (
+                        <span>
+                          {timeline.allDone
+                            ? `Completed (${doneCount} of ${totalCount})`
+                            : `${timeline.lowWeeks} to ${timeline.highWeeks} weeks at ${plan.hoursPerWeek} hours a week`}
+                        </span>
+                      )}
+                      {nextUp?.primary && (
+                        <span className="text-ink">
+                          Next up: {nextUp.primary.title}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Row actions: visible on hover/focus on pointer devices, always on touch */}
+                  <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity duration-120 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                    <IconButton
+                      icon="edit"
+                      label={`Rename ${plan.name}`}
+                      onClick={() => {
+                        setRenamingId(plan.id);
+                        setNameDraft(plan.name);
+                      }}
+                    />
+                    <IconButton
+                      icon="plans"
+                      label={`Duplicate ${plan.name}`}
+                      onClick={() => handleDuplicate(plan)}
+                    />
+                    <IconButton
+                      icon="trash"
+                      label={`Delete ${plan.name}`}
+                      onClick={() => setConfirmDeletePlan(plan)}
+                    />
                   </div>
                 </div>
 
-                {/* Row actions: visible on hover/focus on pointer devices, always on touch */}
-                <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity duration-120 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-                  <IconButton
-                    icon="edit"
-                    label={`Rename ${plan.name}`}
-                    onClick={() => {
-                      setRenamingId(plan.id);
-                      setNameDraft(plan.name);
-                    }}
-                  />
-                  <IconButton
-                    icon="plans"
-                    label={`Duplicate ${plan.name}`}
-                    onClick={() => handleDuplicate(plan)}
-                  />
-                  <IconButton
-                    icon="trash"
-                    label={`Delete ${plan.name}`}
-                    onClick={() => setConfirmDeletePlan(plan)}
-                  />
-                </div>
+                {isMerged && isExpanded && (
+                  <ul
+                    id={`merged-subplans-${plan.id}`}
+                    className="mt-3 divide-y divide-line border-t border-line/70 pt-2 pl-4 sm:pl-[42px]"
+                  >
+                    {plan.roadmapIds.map((rid) => {
+                      const subRm = roadmapById.get(rid);
+                      if (!subRm) return null;
+                      const subSummary = computeRoadmapSummary(
+                        subRm,
+                        completedMap,
+                        assumedSet,
+                        {
+                          hoursPerWeek: plan.hoursPerWeek,
+                          minPathOnly:
+                            plan.minPathByRoadmap?.[rid] ?? plan.minPathOnly,
+                          selectedTracks: plan.selectedTracks?.[rid],
+                          deadline: plan.deadline,
+                        }
+                      );
+                      return (
+                        <li
+                          key={rid}
+                          className="flex flex-wrap items-center justify-between gap-3 py-2.5"
+                        >
+                          <div className="min-w-0 flex-1 space-y-1.5">
+                            <div className="flex items-center gap-2">
+                              <RoadmapEmblem roadmapId={rid} size={24} />
+                              <Link
+                                href={`/roadmaps/${rid}/`}
+                                className="type-body font-medium text-ink underline-offset-4 hover:underline"
+                              >
+                                {subRm.title}
+                              </Link>
+                            </div>
+                            {subSummary.totalCount > 0 && (
+                              <div
+                                aria-hidden="true"
+                                className="h-[3px] max-w-[200px] overflow-hidden rounded-[2px] bg-line"
+                              >
+                                <div
+                                  style={{ width: `${subSummary.pct}%` }}
+                                  className="h-full bg-done"
+                                />
+                              </div>
+                            )}
+                            <div className="type-small flex flex-wrap gap-x-[12px] text-ink-soft tabular-nums">
+                              <span>
+                                {subSummary.doneCount} of {subSummary.totalCount}{" "}
+                                completed
+                              </span>
+                              {subSummary.nextUp.primary ? (
+                                <span className="text-ink">
+                                  Next up: {subSummary.nextUp.primary.title}
+                                </span>
+                              ) : (
+                                <span>Completed</span>
+                              )}
+                            </div>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </li>
             );
           })}

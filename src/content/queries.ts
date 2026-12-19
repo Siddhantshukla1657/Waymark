@@ -66,9 +66,14 @@ export function getDirectoryPreviews(): DirectoryRoadmapPreview[] {
       };
     }
 
-    const ordered = getRoadmapOrderedSections(liveRoadmap, sectionsById).map(
-      (o) => o.section
-    );
+    const orderedRefs = getRoadmapOrderedSections(liveRoadmap, sectionsById);
+    const ordered = orderedRefs.map((o) => o.section);
+    const sectionMeta = orderedRefs.map((o) => ({
+      sectionId: o.section.id,
+      orderHint: o.orderHint,
+      minPath: o.minPath,
+      trackId: o.trackId,
+    }));
     const totalHours = ordered.reduce((sum, s) => sum + s.baseHours, 0);
     const weeksLow = Math.ceil((totalHours * 0.8) / 8);
     const weeksHigh = Math.ceil((totalHours * 1.4) / 8);
@@ -82,6 +87,7 @@ export function getDirectoryPreviews(): DirectoryRoadmapPreview[] {
       live: true,
       totalHours,
       sections: ordered,
+      sectionMeta,
     };
   });
 }

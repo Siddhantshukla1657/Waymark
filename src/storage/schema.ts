@@ -29,6 +29,7 @@ export const StoredPlanSchema = z.object({
   deadline: z.string().optional(),
   minPathOnly: z.boolean(),
   minPathByRoadmap: z.record(z.string(), z.boolean()).optional(),
+  standalone: z.boolean().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -45,6 +46,8 @@ export const SettingsStoreSchema = z.object({
   theme: ThemePreferenceSchema,
   lastPlanId: z.string().nullable(),
   lastRoadmapId: z.string().nullable(),
+  lastSectionId: z.string().nullable().optional(),
+  lastSectionPlanId: z.string().nullable().optional(),
   shortcutsEnabled: z.boolean().optional(),
   lastExportedAt: z.string().optional(),
 });

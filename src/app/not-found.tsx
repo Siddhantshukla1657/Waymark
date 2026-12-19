@@ -1,25 +1,34 @@
 import Link from "next/link";
-import { primaryButtonClass } from "@/components/ui/Controls";
+import {
+  primaryButtonClass,
+  secondaryButtonClass,
+} from "@/components/ui/Controls";
 
 /**
  * Custom 404 page (ui-design.md §6.8):
- * Display heading "That page isn't on the trail.", sentence, primary button
- * "Open roadmaps", and a short sample trail with a break in the line and a
- * single outlined marker.
+ * 404 label, display heading "That page isn't on the trail.", guidance sentence,
+ * navigation buttons ("Open roadmaps", "Go home"), and a short sample trail with
+ * a break in the line and a single outlined marker.
  */
 export default function NotFound() {
   return (
     <div className="mx-auto max-w-[720px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="space-y-6">
+        <p className="type-small font-semibold uppercase tracking-[0.08em] text-ink-soft tabular-nums">
+          404 &middot; Page not found
+        </p>
         <h1 className="type-display text-ink">
           That page isn&apos;t on the trail.
         </h1>
         <p className="type-body text-ink-soft">
           Check the address, or go back to the roadmap list.
         </p>
-        <div>
+        <div className="flex flex-wrap items-center gap-3">
           <Link href="/roadmaps/" className={primaryButtonClass}>
             Open roadmaps
+          </Link>
+          <Link href="/" className={secondaryButtonClass}>
+            Go home
           </Link>
         </div>
 

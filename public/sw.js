@@ -1,4 +1,4 @@
-const CACHE_NAME = "waymark-offline-v2";
+const CACHE_NAME = "waymark-offline-v3";
 const APP_SHELL = [
   "/",
   "/roadmaps/",

@@ -13,12 +13,14 @@ import {
   loadSnapshot,
   markSectionCompleted,
   recordExportDate,
+  recordSectionOpened,
   refreshFromStorage,
   resetAllData,
   restoreSectionDate,
   savePersonalNote,
   savePlanRecord,
   setAssumedKnownList,
+  setLastPlan,
   setLastRoadmap,
   setShortcutsPreference,
   setThemePreference,
@@ -44,13 +46,20 @@ interface WaymarkContextValue {
     sectionId: string,
     sectionTitle: string,
     roadmapId?: string,
-    nextUpTitle?: string | null
+    nextUpTitle?: string | null,
+    activePlanId?: string
   ) => void;
   unmarkCompleted: (sectionId: string, sectionTitle: string) => void;
   setTheme: (theme: ThemePreference) => void;
   setShortcutsEnabled: (enabled: boolean) => void;
   markExported: () => void;
   recordRoadmapVisit: (roadmapId: string) => void;
+  recordPlanVisit: (planId: string) => void;
+  recordSectionOpen: (
+    sectionId: string,
+    planId: string | null,
+    roadmapId?: string
+  ) => void;
   savePlan: (plan: StoredPlan) => void;
   deletePlan: (planId: string) => void;
   setAssumedKnown: (sectionIds: string[]) => void;
@@ -69,6 +78,8 @@ const INITIAL_SNAPSHOT: WaymarkSnapshot = {
     theme: "system",
     lastPlanId: null,
     lastRoadmapId: null,
+    lastSectionId: null,
+    lastSectionPlanId: null,
     shortcutsEnabled: true,
   },
   notes: { schemaVersion: 1, notes: {} },
@@ -110,9 +121,10 @@ export function StorageProvider({ children }: { children: React.ReactNode }) {
       sectionId: string,
       sectionTitle: string,
       roadmapId?: string,
-      nextUpTitle?: string | null
+      nextUpTitle?: string | null,
+      activePlanId?: string
     ) => {
-      const next = markSectionCompleted(sectionId, roadmapId);
+      const next = markSectionCompleted(sectionId, roadmapId, activePlanId);
       setSnapshot(next);
       const suffix = nextUpTitle ? ` Next up: ${nextUpTitle}.` : "";
       setToast({
@@ -167,6 +179,19 @@ export function StorageProvider({ children }: { children: React.ReactNode }) {
     const next = setLastRoadmap(roadmapId);
     setSnapshot(next);
   }, []);
+
+  const recordPlanVisit = useCallback((planId: string) => {
+    const next = setLastPlan(planId);
+    setSnapshot(next);
+  }, []);
+
+  const recordSectionOpen = useCallback(
+    (sectionId: string, planId: string | null, roadmapId?: string) => {
+      const next = recordSectionOpened(sectionId, planId, roadmapId);
+      setSnapshot(next);
+    },
+    []
+  );
 
   const savePlan = useCallback((plan: StoredPlan) => {
     const next = savePlanRecord(plan);
@@ -226,6 +251,8 @@ export function StorageProvider({ children }: { children: React.ReactNode }) {
         setShortcutsEnabled,
         markExported,
         recordRoadmapVisit,
+        recordPlanVisit,
+        recordSectionOpen,
         savePlan,
         deletePlan,
         setAssumedKnown,

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useWaymark } from "@/components/layout/StorageProvider";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { computeNextUp } from "@/engine/next-up";
@@ -61,6 +61,19 @@ const KIND_LABELS: Record<SectionKind, string> = {
   checkpoint: "Checkpoint",
 };
 
+function PlanQueryWatcher({
+  onPlanId,
+}: {
+  onPlanId: (planId: string | null) => void;
+}) {
+  const searchParams = useSearchParams();
+  const planId = searchParams.get("plan");
+  useEffect(() => {
+    onPlanId(planId);
+  }, [planId, onPlanId]);
+  return null;
+}
+
 export function TrailWorkspace({
   roadmapId,
   roadmapTitle,
@@ -80,9 +93,13 @@ export function TrailWorkspace({
     unmarkCompleted,
     setShortcutsEnabled,
     recordRoadmapVisit,
+    recordPlanVisit,
+    recordSectionOpen,
     savePlan,
     setAssumedKnown,
   } = useWaymark();
+
+  const [queryPlanId, setQueryPlanId] = useState<string | null>(null);
 
   const [tab, setTab] = useState<"trail" | "notes" | "plan">("trail");
   const [showShortcuts, setShowShortcuts] = useState(false);
@@ -116,10 +133,44 @@ export function TrailWorkspace({
   const shortcutsEnabled = snapshot.settings.shortcutsEnabled !== false;
 
   useEffect(() => {
-    if (hydrated) {
+    if (!hydrated) return;
+    const urlPlanId =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("plan")
+        : null;
+    const validPlan =
+      urlPlanId && snapshot.plans.plans.some((p) => p.id === urlPlanId)
+        ? urlPlanId
+        : null;
+    if (activeSectionId) {
+      recordSectionOpen(activeSectionId, validPlan, roadmapId);
+    } else if (validPlan) {
+      recordPlanVisit(validPlan);
+    } else {
       recordRoadmapVisit(roadmapId);
     }
-  }, [hydrated, roadmapId, recordRoadmapVisit]);
+  }, [
+    hydrated,
+    roadmapId,
+    activeSectionId,
+    queryPlanId,
+    recordPlanVisit,
+    recordRoadmapVisit,
+    recordSectionOpen,
+  ]);
+
+  const activeQueryPlan = useMemo(() => {
+    if (!hydrated || !queryPlanId) return null;
+    return snapshot.plans.plans.find((p) => p.id === queryPlanId) ?? null;
+  }, [hydrated, queryPlanId, snapshot.plans.plans]);
+
+  const planSuffix = activeQueryPlan
+    ? `?plan=${encodeURIComponent(activeQueryPlan.id)}`
+    : "";
+
+  const panelCloseHref = activeQueryPlan
+    ? `/plans/view/?id=${encodeURIComponent(activeQueryPlan.id)}`
+    : `/roadmaps/${roadmapId}/`;
 
   // Observe main header visibility for 56px collapsed sticky bar (ui-design.md §6.2)
   useEffect(() => {
@@ -135,13 +186,17 @@ export function TrailWorkspace({
     return () => observer.disconnect();
   }, []);
 
-  // Move focus to panel title when section panel opens (ui-design.md §10)
+  // Move focus to panel title without scrolling the trail (ui-design.md §10)
   useEffect(() => {
     if (!activeSectionId || !panelContainerRef.current) return;
+    panelContainerRef.current.scrollTop = 0;
     const titleEl =
       panelContainerRef.current.querySelector<HTMLElement>("[data-panel-title]");
     if (titleEl) {
-      const t = window.setTimeout(() => titleEl.focus(), 20);
+      const t = window.setTimeout(
+        () => titleEl.focus({ preventScroll: true }),
+        20
+      );
       return () => window.clearTimeout(t);
     }
   }, [activeSectionId]);
@@ -273,16 +328,47 @@ export function TrailWorkspace({
     (s) => s.section.id === activeSectionId
   )?.section.stage;
 
-  const [expandedStages, setExpandedStages] = useState<Record<Stage, boolean>>({
-    foundations: true,
-    core: activeStage === "core" || nextStage === "core",
-    depth: activeStage === "depth" || nextStage === "depth",
+  const [expandedStages, setExpandedStages] = useState<Record<Stage, boolean>>(() => {
+    const defaults: Record<Stage, boolean> = {
+      foundations: true,
+      core: activeStage === "core" || nextStage === "core",
+      depth: activeStage === "depth" || nextStage === "depth",
+    };
+    if (typeof window === "undefined") return defaults;
+    try {
+      const saved = window.sessionStorage.getItem(`waymark:stages:${roadmapId}`);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<Record<Stage, boolean>>;
+        return {
+          foundations: parsed.foundations ?? defaults.foundations,
+          core: (parsed.core ?? defaults.core) || activeStage === "core",
+          depth: (parsed.depth ?? defaults.depth) || activeStage === "depth",
+        };
+      }
+    } catch {
+      // sessionStorage unavailable
+    }
+    return defaults;
   });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.sessionStorage.setItem(
+        `waymark:stages:${roadmapId}`,
+        JSON.stringify(expandedStages)
+      );
+    } catch {
+      // sessionStorage unavailable
+    }
+  }, [roadmapId, expandedStages]);
 
   useEffect(() => {
     if (!hydrated) return;
     const stageToOpen = activeStage ?? nextUp.primary?.stage ?? "foundations";
-    setExpandedStages((prev) => ({ ...prev, [stageToOpen]: true }));
+    setExpandedStages((prev) =>
+      prev[stageToOpen] ? prev : { ...prev, [stageToOpen]: true }
+    );
   }, [hydrated, activeStage, nextUp.primary?.stage]);
 
   function triggerCompletion(secId: string, secTitle: string) {
@@ -298,7 +384,8 @@ export function TrailWorkspace({
         roadmapId,
         nextUp.primary?.id === secId
           ? nextUp.alternatives[0]?.title
-          : nextUp.primary?.title
+          : nextUp.primary?.title,
+        activeQueryPlan?.id
       );
     }
   }
@@ -324,7 +411,7 @@ export function TrailWorkspace({
           return;
         }
         if (activeSectionId) {
-          router.push(`/roadmaps/${roadmapId}/`);
+          router.push(panelCloseHref, { scroll: Boolean(activeQueryPlan) });
         }
         return;
       }
@@ -372,6 +459,7 @@ export function TrailWorkspace({
     savePlan({
       ...activePlan,
       ...patch,
+      standalone: true,
       updatedAt: new Date().toISOString(),
     });
   }
@@ -615,7 +703,8 @@ export function TrailWorkspace({
           ref={(el) => {
             rowRefs.current[globalIdx] = el;
           }}
-          href={`/roadmaps/${roadmapId}/${sec.id}/`}
+          href={`/roadmaps/${roadmapId}/${sec.id}/${planSuffix}`}
+          scroll={false}
           onFocus={() => setFocusedIndex(globalIdx)}
           aria-label={`Section ${indexInStage + 1} of ${stageTotal}, ${sec.title}, ${KIND_LABELS[sec.kind].toLowerCase()}, ${sec.baseHours} hours, ${state.replace("-", " ")}.`}
           className={`group relative flex min-h-[60px] items-center justify-between gap-3 rounded-[4px] py-2.5 pr-3 transition-colors duration-120 ${
@@ -682,6 +771,9 @@ export function TrailWorkspace({
           : "min-[960px]:grid-cols-[248px_minmax(0,1fr)]"
       }`}
     >
+      <Suspense fallback={null}>
+        <PlanQueryWatcher onPlanId={setQueryPlanId} />
+      </Suspense>
       {/* Left Navigation Rail: 248px, --panel, 24px padding (ui-design.md §6.2 & §9) */}
       <aside
         aria-label="Roadmap navigation"
@@ -929,7 +1021,8 @@ export function TrailWorkspace({
                   <span key={alt.id}>
                     {i > 0 && ", "}
                     <Link
-                      href={`/roadmaps/${roadmapId}/${alt.id}/`}
+                      href={`/roadmaps/${roadmapId}/${alt.id}/${planSuffix}`}
+                      scroll={false}
                       className="text-link hover:underline"
                     >
                       {alt.title}
@@ -1091,7 +1184,8 @@ export function TrailWorkspace({
                       {idx + 1}. {sec.title}
                     </h2>
                     <Link
-                      href={`/roadmaps/${roadmapId}/${sec.id}/`}
+                      href={`/roadmaps/${roadmapId}/${sec.id}/${planSuffix}`}
+                      scroll={false}
                       className={`${textButtonClass} text-[14px]`}
                     >
                       Open section
@@ -1365,7 +1459,8 @@ export function TrailWorkspace({
                         {timeline.optionalSections.map((opt) => (
                           <li key={opt.section.id}>
                             <Link
-                              href={`/roadmaps/${roadmapId}/${opt.section.id}/`}
+                              href={`/roadmaps/${roadmapId}/${opt.section.id}/${planSuffix}`}
+                              scroll={false}
                               className="flex min-h-[44px] items-center justify-between gap-3 py-2 text-ink-soft hover:text-ink hover:underline"
                             >
                               <span className="type-body">{opt.section.title}</span>
@@ -1390,7 +1485,9 @@ export function TrailWorkspace({
         <>
           <div
             aria-hidden="true"
-            onClick={() => router.push(`/roadmaps/${roadmapId}/`)}
+            onClick={() =>
+              router.push(panelCloseHref, { scroll: Boolean(activeQueryPlan) })
+            }
             className="fixed inset-0 z-30 bg-scrim min-[1200px]:hidden"
           />
           <aside
@@ -1409,7 +1506,9 @@ export function TrailWorkspace({
                 endY - startY > 90 &&
                 window.innerWidth < 640
               ) {
-                router.push(`/roadmaps/${roadmapId}/`);
+                router.push(panelCloseHref, {
+                  scroll: Boolean(activeQueryPlan),
+                });
               }
               touchStartYRef.current = null;
             }}

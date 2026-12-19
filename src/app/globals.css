@@ -135,9 +135,11 @@ body {
 }
 
 /* Global accessible focus ring (ui-design.md §3.3 & §10) */
-:focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
 }
 
 /* Type scale roles (ui-design.md §3.2) */

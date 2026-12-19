@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useWaymark } from "@/components/layout/StorageProvider";
 import { KindGlyph } from "@/components/trail/SectionMarker";
 import { Icon } from "@/components/ui/Icons";
+import { resolveContinuePlan } from "@/storage/plans";
 import type { SectionKind, SectionState, Stage } from "@/engine/types";
 
 export interface SearchIndexItem {
@@ -54,6 +55,7 @@ export function SearchClient({
   onNavigate?: () => void;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { snapshot, hydrated } = useWaymark();
   const [query, setQuery] = useState("");
   const [roadmapFilter, setRoadmapFilter] = useState<string>("all");
@@ -120,14 +122,71 @@ export function SearchClient({
     return () => window.clearTimeout(t);
   }, []);
 
+  const currentRouteRoadmapId = useMemo(() => {
+    const match = pathname?.match(/^\/roadmaps\/([^/]+)/);
+    return match?.[1] ?? null;
+  }, [pathname]);
+
+  const activeResolution = useMemo(
+    () =>
+      hydrated
+        ? resolveContinuePlan(
+            snapshot.plans.plans,
+            snapshot.settings.lastPlanId,
+            snapshot.settings.lastRoadmapId,
+            snapshot.settings.lastSectionPlanId
+          )
+        : { plan: null, roadmapId: null },
+    [
+      hydrated,
+      snapshot.plans.plans,
+      snapshot.settings.lastPlanId,
+      snapshot.settings.lastRoadmapId,
+      snapshot.settings.lastSectionPlanId,
+    ]
+  );
+
+  const getPreferredRoadmap = useCallback(
+    (item: SearchIndexItem) => {
+      if (roadmapFilter !== "all") {
+        return (
+          item.roadmaps.find((r) => r.id === roadmapFilter) ?? item.roadmaps[0]
+        );
+      }
+      if (currentRouteRoadmapId) {
+        const routeMatch = item.roadmaps.find(
+          (r) => r.id === currentRouteRoadmapId
+        );
+        if (routeMatch) return routeMatch;
+      }
+      if (activeResolution.plan) {
+        for (const rid of activeResolution.plan.roadmapIds) {
+          const planMatch = item.roadmaps.find((r) => r.id === rid);
+          if (planMatch) return planMatch;
+        }
+      }
+      if (hydrated && snapshot.settings.lastRoadmapId) {
+        const lastMatch = item.roadmaps.find(
+          (r) => r.id === snapshot.settings.lastRoadmapId
+        );
+        if (lastMatch) return lastMatch;
+      }
+      return item.roadmaps[0];
+    },
+    [
+      roadmapFilter,
+      currentRouteRoadmapId,
+      activeResolution.plan,
+      hydrated,
+      snapshot.settings.lastRoadmapId,
+    ]
+  );
+
   // Group under roadmap names only when more than one roadmap is represented (ui-design.md §6.7)
   const grouped = useMemo(() => {
     const represented = new Set<string>();
     for (const item of displayed) {
-      const targetRm =
-        roadmapFilter !== "all"
-          ? item.roadmaps.find((r) => r.id === roadmapFilter)
-          : item.roadmaps[0];
+      const targetRm = getPreferredRoadmap(item);
       if (targetRm) represented.add(targetRm.id);
     }
 
@@ -137,10 +196,7 @@ export function SearchClient({
 
     const groups = new Map<string, { title: string; items: SearchIndexItem[] }>();
     for (const item of displayed) {
-      const rm =
-        (roadmapFilter !== "all"
-          ? item.roadmaps.find((r) => r.id === roadmapFilter)
-          : item.roadmaps[0]) ?? { id: "other", title: "Other" };
+      const rm = getPreferredRoadmap(item) ?? { id: "other", title: "Other" };
       const existing = groups.get(rm.id);
       if (existing) {
         existing.items.push(item);
@@ -152,7 +208,7 @@ export function SearchClient({
       groupTitle: g.title,
       items: g.items,
     }));
-  }, [displayed, roadmapFilter]);
+  }, [displayed, getPreferredRoadmap]);
 
   const flatItems = useMemo(
     () => grouped.flatMap((g) => g.items),
@@ -160,10 +216,17 @@ export function SearchClient({
   );
 
   function getHref(item: SearchIndexItem): string {
-    const targetRoadmap =
-      roadmapFilter !== "all"
-        ? roadmapFilter
-        : (item.roadmaps[0]?.id ?? "backend");
+    const targetRoadmap = getPreferredRoadmap(item)?.id ?? "backend";
+    const activePlan = activeResolution.plan;
+    if (
+      roadmapFilter === "all" &&
+      !currentRouteRoadmapId &&
+      activePlan &&
+      activePlan.roadmapIds.length >= 2 &&
+      activePlan.roadmapIds.includes(targetRoadmap)
+    ) {
+      return `/plans/view/?id=${encodeURIComponent(activePlan.id)}&section=${encodeURIComponent(item.id)}`;
+    }
     return `/roadmaps/${targetRoadmap}/${item.id}/`;
   }
 
@@ -250,7 +313,7 @@ export function SearchClient({
             placeholder="Search sections, topics, or notes..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-full min-w-0 flex-1 bg-transparent text-[20px] leading-[26px] text-ink placeholder:text-ink-soft focus:outline-none"
+            className="h-full min-w-0 flex-1 bg-transparent text-[20px] leading-[26px] text-ink placeholder:text-ink-soft outline-none focus:outline-none focus-visible:outline-none"
           />
           {variant === "dialog" && (
             <kbd className="hidden shrink-0 rounded-[4px] border border-line bg-panel px-2 py-0.5 text-[14px] leading-[20px] text-ink-soft sm:inline-block">

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Section } from "@/engine/types";
 import { KindGlyph } from "@/components/trail/SectionMarker";
 import { Icon } from "@/components/ui/Icons";
@@ -7,6 +6,7 @@ import {
   SectionPanelBlaze,
   SectionPanelTopControls,
   SectionStateLine,
+  SectionTrailLink,
 } from "./SectionCompleteButton";
 import { PersonalNotesBox } from "./PersonalNotesBox";
 import { SuggestFixControl } from "./SuggestFixControl";
@@ -30,13 +30,22 @@ function formatCheckedOn(dateStr: string): string {
   });
 }
 
+interface SectionLinkItem {
+  id: string;
+  title: string;
+  href?: string;
+}
+
 interface SectionDetailViewProps {
   roadmapId: string;
   roadmapTitle: string;
   section: Section;
-  prerequisiteSections: { id: string; title: string }[];
-  unlockSections: { id: string; title: string }[];
+  prerequisiteSections: SectionLinkItem[];
+  unlockSections: SectionLinkItem[];
   nextUpTitle?: string | null;
+  activePlanId?: string;
+  closeHref?: string;
+  closeLabel?: string;
 }
 
 const KIND_LABELS: Record<Section["kind"], string> = {
@@ -67,6 +76,9 @@ export function SectionDetailView({
   prerequisiteSections,
   unlockSections,
   nextUpTitle,
+  activePlanId,
+  closeHref,
+  closeLabel,
 }: SectionDetailViewProps) {
   const gearCheckedDate = section.gear?.[0]?.checkedOn;
   const anyGearStale =
@@ -81,6 +93,8 @@ export function SectionDetailView({
         <SectionPanelTopControls
           roadmapId={roadmapId}
           roadmapTitle={roadmapTitle}
+          closeHref={closeHref}
+          closeLabel={closeLabel}
         />
 
         {/* Header (ui-design.md §5.2) */}
@@ -301,12 +315,13 @@ export function SectionDetailView({
                   <ul className="space-y-1.5">
                     {prerequisiteSections.map((p) => (
                       <li key={p.id}>
-                        <Link
-                          href={`/roadmaps/${roadmapId}/${p.id}/`}
+                        <SectionTrailLink
+                          href={p.href ?? `/roadmaps/${roadmapId}/${p.id}/`}
+                          exactHref={Boolean(p.href)}
                           className="type-small font-medium text-link hover:underline"
                         >
                           {p.title}
-                        </Link>
+                        </SectionTrailLink>
                       </li>
                     ))}
                   </ul>
@@ -318,12 +333,13 @@ export function SectionDetailView({
                   <ul className="space-y-1.5">
                     {unlockSections.map((u) => (
                       <li key={u.id}>
-                        <Link
-                          href={`/roadmaps/${roadmapId}/${u.id}/`}
+                        <SectionTrailLink
+                          href={u.href ?? `/roadmaps/${roadmapId}/${u.id}/`}
+                          exactHref={Boolean(u.href)}
                           className="type-small font-medium text-link hover:underline"
                         >
                           {u.title}
-                        </Link>
+                        </SectionTrailLink>
                       </li>
                     ))}
                   </ul>
@@ -348,6 +364,7 @@ export function SectionDetailView({
           sectionTitle={section.title}
           roadmapId={roadmapId}
           nextUpTitle={nextUpTitle}
+          planId={activePlanId}
         />
         <SuggestFixControl
           sectionId={section.id}

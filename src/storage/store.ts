@@ -1,3 +1,4 @@
+import { isSubsumedAutoPlan, organizePlansForDisplay } from "./plans";
 import {
   CURRENT_SCHEMA_VERSION,
   NotesStoreSchema,
@@ -49,6 +50,8 @@ function defaultSettings(): SettingsStore {
     theme: "system",
     lastPlanId: null,
     lastRoadmapId: null,
+    lastSectionId: null,
+    lastSectionPlanId: null,
   };
 }
 
@@ -203,7 +206,8 @@ export function requestPersistentStorage(): void {
 
 export function markSectionCompleted(
   sectionId: string,
-  roadmapId?: string
+  roadmapId?: string,
+  activePlanId?: string
 ): WaymarkSnapshot {
   const current = loadSnapshot();
   const nextCompleted = {
@@ -222,39 +226,76 @@ export function markSectionCompleted(
   let nextPlans = current.plans;
   let nextSettings = current.settings;
 
-  // Auto-create a default plan on first completion for a roadmap (feature.md #11)
-  if (
-    roadmapId &&
-    !current.plans.plans.some(
-      (p) => p.roadmapIds.length === 1 && p.roadmapIds[0] === roadmapId
-    )
-  ) {
+  const activePlan = activePlanId
+    ? current.plans.plans.find((p) => p.id === activePlanId)
+    : undefined;
+
+  if (activePlan) {
+    // Progressing inside an explicit/merged plan keeps that plan active and
+    // never spawns stray singular plans for its constituent roadmaps.
     const now = new Date().toISOString();
-    const autoPlan: StoredPlan = {
-      id: `plan-${roadmapId}`,
-      name: roadmapId.replace(/-/g, " ").replace(/^\w/, (c) => c.toUpperCase()),
-      roadmapIds: [roadmapId],
-      weights: { [roadmapId]: 100 },
-      hoursPerWeek: 8,
-      levels: { [roadmapId]: "new" },
-      minPathOnly: false,
-      createdAt: now,
-      updatedAt: now,
-    };
     nextPlans = {
       schemaVersion: CURRENT_SCHEMA_VERSION,
-      plans: [autoPlan, ...current.plans.plans],
+      plans: current.plans.plans.map((p) =>
+        p.id === activePlan.id ? { ...p, updatedAt: now } : p
+      ),
     };
     nextSettings = {
       ...current.settings,
-      lastPlanId: autoPlan.id,
-      lastRoadmapId: roadmapId,
+      lastPlanId: activePlan.id,
+      lastSectionId: sectionId,
+      lastSectionPlanId: activePlan.id,
+      ...(activePlan.roadmapIds.length === 1 && roadmapId
+        ? { lastRoadmapId: roadmapId }
+        : {}),
     };
   } else if (roadmapId) {
-    nextSettings = {
-      ...current.settings,
-      lastRoadmapId: roadmapId,
-    };
+    const now = new Date().toISOString();
+    const existingSingular = current.plans.plans.find(
+      (p) => p.roadmapIds.length === 1 && p.roadmapIds[0] === roadmapId
+    );
+    if (!existingSingular) {
+      // Auto-create a standalone default plan on first completion for a roadmap (feature.md #11)
+      const autoPlan: StoredPlan = {
+        id: `plan-${roadmapId}`,
+        name: roadmapId.replace(/-/g, " ").replace(/^\w/, (c) => c.toUpperCase()),
+        roadmapIds: [roadmapId],
+        weights: { [roadmapId]: 100 },
+        hoursPerWeek: 8,
+        levels: { [roadmapId]: "new" },
+        minPathOnly: false,
+        standalone: true,
+        createdAt: now,
+        updatedAt: now,
+      };
+      nextPlans = {
+        schemaVersion: CURRENT_SCHEMA_VERSION,
+        plans: [autoPlan, ...current.plans.plans],
+      };
+      nextSettings = {
+        ...current.settings,
+        lastPlanId: autoPlan.id,
+        lastRoadmapId: roadmapId,
+        lastSectionId: sectionId,
+        lastSectionPlanId: autoPlan.id,
+      };
+    } else {
+      nextPlans = {
+        schemaVersion: CURRENT_SCHEMA_VERSION,
+        plans: current.plans.plans.map((p) =>
+          p.id === existingSingular.id
+            ? { ...p, standalone: true, updatedAt: now }
+            : p
+        ),
+      };
+      nextSettings = {
+        ...current.settings,
+        lastPlanId: existingSingular.id,
+        lastRoadmapId: roadmapId,
+        lastSectionId: sectionId,
+        lastSectionPlanId: existingSingular.id,
+      };
+    }
   }
 
   const okP = writeKey(STORAGE_KEYS.progress, nextProgress);
@@ -351,10 +392,101 @@ export function setThemePreference(theme: ThemePreference): WaymarkSnapshot {
 
 export function setLastRoadmap(roadmapId: string): WaymarkSnapshot {
   const current = loadSnapshot();
+  // Browsing a roadmap trail without opening a section should not clobber an active merged plan
+  if (current.settings.lastPlanId) {
+    const activePlan = current.plans.plans.find(
+      (p) => p.id === current.settings.lastPlanId
+    );
+    if (activePlan && activePlan.roadmapIds.length >= 2) {
+      return current;
+    }
+  }
   if (current.settings.lastRoadmapId === roadmapId) return current;
   const nextSettings: SettingsStore = {
     ...current.settings,
     lastRoadmapId: roadmapId,
+  };
+  const ok = writeKey(STORAGE_KEYS.settings, nextSettings);
+  const next: WaymarkSnapshot = {
+    ...current,
+    settings: nextSettings,
+    storageAvailable: current.storageAvailable && ok,
+  };
+  emit(next);
+  return next;
+}
+
+export function setLastPlan(planId: string): WaymarkSnapshot {
+  const current = loadSnapshot();
+  const target = current.plans.plans.find((p) => p.id === planId);
+  if (!target) return current;
+  const keepLastSection = current.settings.lastSectionPlanId === planId;
+  if (current.settings.lastPlanId === planId && keepLastSection) {
+    return current;
+  }
+  const nextSettings: SettingsStore = {
+    ...current.settings,
+    lastPlanId: planId,
+    ...(target.roadmapIds.length === 1
+      ? { lastRoadmapId: target.roadmapIds[0] }
+      : {}),
+    ...(keepLastSection
+      ? {}
+      : { lastSectionId: null, lastSectionPlanId: planId }),
+  };
+  const ok = writeKey(STORAGE_KEYS.settings, nextSettings);
+  const next: WaymarkSnapshot = {
+    ...current,
+    settings: nextSettings,
+    storageAvailable: current.storageAvailable && ok,
+  };
+  emit(next);
+  return next;
+}
+
+export function recordSectionOpened(
+  sectionId: string,
+  planId: string | null,
+  roadmapId?: string
+): WaymarkSnapshot {
+  const current = loadSnapshot();
+  const explicitPlan = planId
+    ? current.plans.plans.find((p) => p.id === planId)
+    : undefined;
+
+  let resolvedPlanId: string | null = explicitPlan?.id ?? null;
+  let resolvedRoadmapId = current.settings.lastRoadmapId;
+
+  if (explicitPlan) {
+    if (explicitPlan.roadmapIds.length === 1) {
+      resolvedRoadmapId = explicitPlan.roadmapIds[0];
+    }
+  } else if (roadmapId) {
+    resolvedRoadmapId = roadmapId;
+    const standalone = current.plans.plans.find(
+      (p) =>
+        p.roadmapIds.length === 1 &&
+        p.roadmapIds[0] === roadmapId &&
+        !isSubsumedAutoPlan(p)
+    );
+    resolvedPlanId = standalone?.id ?? null;
+  }
+
+  if (
+    current.settings.lastSectionId === sectionId &&
+    current.settings.lastSectionPlanId === resolvedPlanId &&
+    current.settings.lastPlanId === resolvedPlanId &&
+    current.settings.lastRoadmapId === resolvedRoadmapId
+  ) {
+    return current;
+  }
+
+  const nextSettings: SettingsStore = {
+    ...current.settings,
+    lastPlanId: resolvedPlanId,
+    lastRoadmapId: resolvedRoadmapId,
+    lastSectionId: sectionId,
+    lastSectionPlanId: resolvedPlanId,
   };
   const ok = writeKey(STORAGE_KEYS.settings, nextSettings);
   const next: WaymarkSnapshot = {
@@ -380,7 +512,15 @@ export function savePlanRecord(plan: StoredPlan): WaymarkSnapshot {
   const nextSettings: SettingsStore = {
     ...current.settings,
     lastPlanId: plan.id,
-    lastRoadmapId: plan.roadmapIds[0] ?? current.settings.lastRoadmapId,
+    lastRoadmapId:
+      plan.roadmapIds.length === 1
+        ? plan.roadmapIds[0]
+        : current.settings.lastRoadmapId,
+    lastSectionId:
+      current.settings.lastSectionPlanId === plan.id
+        ? current.settings.lastSectionId ?? null
+        : null,
+    lastSectionPlanId: plan.id,
   };
 
   const okPl = writeKey(STORAGE_KEYS.plans, nextPlans);
@@ -397,16 +537,26 @@ export function savePlanRecord(plan: StoredPlan): WaymarkSnapshot {
 
 export function deletePlanRecord(planId: string): WaymarkSnapshot {
   const current = loadSnapshot();
+  const remainingPlans = current.plans.plans.filter((p) => p.id !== planId);
   const nextPlans: PlansStore = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
-    plans: current.plans.plans.filter((p) => p.id !== planId),
+    plans: remainingPlans,
   };
+  const organizedRemaining = organizePlansForDisplay(remainingPlans);
+  const isDeletingLastSectionPlan =
+    current.settings.lastSectionPlanId === planId;
   const nextSettings: SettingsStore = {
     ...current.settings,
     lastPlanId:
       current.settings.lastPlanId === planId
-        ? (nextPlans.plans[0]?.id ?? null)
+        ? (organizedRemaining[0]?.id ?? null)
         : current.settings.lastPlanId,
+    lastSectionId: isDeletingLastSectionPlan
+      ? null
+      : (current.settings.lastSectionId ?? null),
+    lastSectionPlanId: isDeletingLastSectionPlan
+      ? (organizedRemaining[0]?.id ?? null)
+      : (current.settings.lastSectionPlanId ?? null),
   };
   const okPl = writeKey(STORAGE_KEYS.plans, nextPlans);
   const okSt = writeKey(STORAGE_KEYS.settings, nextSettings);

@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useWaymark } from "@/components/layout/StorageProvider";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import type { SerializableRoadmapBundle } from "@/components/merge/MergeBuilderClient";
+import { SectionDetailView } from "@/components/section/SectionDetailView";
 import { KindGlyph, StateBadge } from "@/components/trail/SectionMarker";
 import { TimelineBar } from "@/components/trail/TimelineBar";
 import { Blaze, Wordmark } from "@/components/ui/Blaze";
@@ -18,6 +19,7 @@ import {
   secondaryButtonClass,
   textButtonClass,
 } from "@/components/ui/Controls";
+import { getDirectUnlocks } from "@/engine/graph";
 import { mergeRoadmaps } from "@/engine/merge";
 import { computeNextUp } from "@/engine/next-up";
 import { computePlanTimeline } from "@/engine/planner";
@@ -43,15 +45,23 @@ const KIND_LABELS: Record<SectionKind, string> = {
 };
 
 function PlanTrailInner({ bundles, allSections }: PlanTrailClientProps) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const planId = searchParams.get("id");
+  const activeSectionId = searchParams.get("section");
   const {
     snapshot,
     hydrated,
+    searchOpen,
     markCompleted,
     unmarkCompleted,
     savePlan,
+    recordPlanVisit,
+    recordSectionOpen,
   } = useWaymark();
+
+  const panelContainerRef = useRef<HTMLElement | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
 
   const [tab, setTab] = useState<"trail" | "notes">("trail");
   const [editingName, setEditingName] = useState(false);
@@ -79,6 +89,61 @@ function PlanTrailInner({ bundles, allSections }: PlanTrailClientProps) {
       null
     );
   }, [hydrated, snapshot.plans.plans, planId]);
+
+  const activePlanId = plan?.id;
+  useEffect(() => {
+    if (!hydrated || !activePlanId) return;
+    if (activeSectionId && allSectionsById.has(activeSectionId)) {
+      recordSectionOpen(activeSectionId, activePlanId);
+    } else {
+      recordPlanVisit(activePlanId);
+    }
+  }, [
+    hydrated,
+    activePlanId,
+    activeSectionId,
+    allSectionsById,
+    recordPlanVisit,
+    recordSectionOpen,
+  ]);
+
+  // Focus section panel title when opening a section without scrolling the merged trail
+  useEffect(() => {
+    if (!activeSectionId || !panelContainerRef.current) return;
+    panelContainerRef.current.scrollTop = 0;
+    const titleEl =
+      panelContainerRef.current.querySelector<HTMLElement>("[data-panel-title]");
+    if (titleEl) {
+      const t = window.setTimeout(
+        () => titleEl.focus({ preventScroll: true }),
+        20
+      );
+      return () => window.clearTimeout(t);
+    }
+  }, [activeSectionId]);
+
+  useEffect(() => {
+    if (!activeSectionId || !activePlanId || searchOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === "Escape") {
+        router.push(`/plans/view/?id=${encodeURIComponent(activePlanId!)}`, {
+          scroll: false,
+        });
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeSectionId, activePlanId, searchOpen, router]);
 
   const completedMap = hydrated ? snapshot.progress.completed : {};
   const assumedSet = useMemo(
@@ -200,9 +265,54 @@ function PlanTrailInner({ bundles, allSections }: PlanTrailClientProps) {
     .map((rid) => merged.originTitleById[rid] ?? rid)
     .join(", ");
 
+  const planCloseHref = `/plans/view/?id=${encodeURIComponent(plan.id)}`;
+  const activeSection = activeSectionId
+    ? (allSectionsById.get(activeSectionId) ?? null)
+    : null;
+  const activePlannedItem = activeSection
+    ? (visible.find((item) => item.section.id === activeSection.id) ??
+      merged.sections.find((item) => item.section.id === activeSection.id))
+    : undefined;
+  const activeSectionOriginRoute = activeSection
+    ? (plan.roadmapIds.find((rid) =>
+        activePlannedItem?.originRoadmaps.includes(rid)
+      ) ??
+      activePlannedItem?.originRoadmaps[0] ??
+      plan.roadmapIds[0])
+    : plan.roadmapIds[0];
+
+  const visibleSectionModels = visible.map((v) => v.section);
+  const activePrereqSections = activeSection
+    ? activeSection.prerequisites
+        .filter((id) => allSectionsById.has(id))
+        .map((id) => ({
+          id,
+          title: allSectionsById.get(id)?.title ?? id,
+          href: `${planCloseHref}&section=${encodeURIComponent(id)}`,
+        }))
+    : [];
+  const activeUnlockSections = activeSection
+    ? getDirectUnlocks(activeSection.id, visibleSectionModels).map((s) => ({
+        id: s.id,
+        title: s.title,
+        href: `${planCloseHref}&section=${encodeURIComponent(s.id)}`,
+      }))
+    : [];
+  const activeNextUpTitle = activeSection
+    ? nextUp.primary?.id === activeSection.id
+      ? nextUp.alternatives[0]?.title
+      : nextUp.primary?.title
+    : null;
+
   return (
     <>
-      <div className="no-print min-h-[calc(100vh-64px)] min-[960px]:grid min-[960px]:grid-cols-[248px_minmax(0,1fr)]">
+      <div
+        className={`no-print min-h-[calc(100vh-64px)] min-[960px]:grid ${
+          activeSection
+            ? "min-[960px]:grid-cols-[248px_minmax(0,1fr)] min-[1200px]:grid-cols-[248px_minmax(0,1fr)_480px]"
+            : "min-[960px]:grid-cols-[248px_minmax(0,1fr)]"
+        }`}
+      >
         {/* Left Rail */}
         <aside
           aria-label="Roadmap navigation"
@@ -302,6 +412,7 @@ function PlanTrailInner({ bundles, allSections }: PlanTrailClientProps) {
         </aside>
 
         {/* Main Column */}
+        <div className="min-w-0">
         <div className="max-w-[816px] px-4 py-6 sm:px-6 min-[960px]:px-8 min-[1200px]:px-[48px] min-[1200px]:py-8">
           <div
             role="tablist"
@@ -518,7 +629,11 @@ function PlanTrailInner({ bundles, allSections }: PlanTrailClientProps) {
                             const sec = item.section;
                             const state = getState(sec.id);
                             const originRoute =
-                              item.originRoadmaps[0] ?? plan.roadmapIds[0];
+                              plan.roadmapIds.find((rid) =>
+                                item.originRoadmaps.includes(rid)
+                              ) ??
+                              item.originRoadmaps[0] ??
+                              plan.roadmapIds[0];
                             const originNames =
                               item.originRoadmaps.length > 0
                                 ? item.originRoadmaps
@@ -528,13 +643,16 @@ function PlanTrailInner({ bundles, allSections }: PlanTrailClientProps) {
                                   ? `Required for ${item.requiredFor[0]}`
                                   : "";
 
+                            const isSelected = activeSection?.id === sec.id;
                             return (
                               <li key={sec.id} className="relative">
                                 <div
                                   className={`group relative flex min-h-[60px] items-center justify-between gap-3 rounded-[4px] py-2.5 pr-3 transition-colors duration-120 ${
-                                    state === "next-up"
-                                      ? "bg-panel hover:bg-panel-hover"
-                                      : "hover:bg-panel-hover"
+                                    isSelected
+                                      ? "bg-panel-hover"
+                                      : state === "next-up"
+                                        ? "bg-panel hover:bg-panel-hover"
+                                        : "hover:bg-panel-hover"
                                   }`}
                                 >
                                   <span className="absolute left-[4px] flex w-[12px] items-center justify-center sm:left-[8px]">
@@ -555,7 +673,8 @@ function PlanTrailInner({ bundles, allSections }: PlanTrailClientProps) {
                                   </span>
 
                                   <Link
-                                    href={`/roadmaps/${originRoute}/${sec.id}/`}
+                                    href={`${planCloseHref}&section=${encodeURIComponent(sec.id)}`}
+                                    scroll={false}
                                     className="min-w-0 flex-1 pl-[54px] sm:pl-[68px]"
                                   >
                                     <span className="type-row block text-ink">
@@ -583,7 +702,8 @@ function PlanTrailInner({ bundles, allSections }: PlanTrailClientProps) {
                                             sec.id,
                                             sec.title,
                                             originRoute,
-                                            nextUp.primary?.title
+                                            nextUp.primary?.title,
+                                            plan.id
                                           );
                                         }
                                       }}
@@ -624,6 +744,59 @@ function PlanTrailInner({ bundles, allSections }: PlanTrailClientProps) {
             </div>
           )}
         </div>
+        </div>
+
+        {/* Right Column: Section Panel docked inside merged plan */}
+        {activeSection && (
+          <>
+            <div
+              aria-hidden="true"
+              onClick={() => router.push(planCloseHref, { scroll: false })}
+              className="fixed inset-0 z-30 bg-scrim min-[1200px]:hidden"
+            />
+            <aside
+              ref={panelContainerRef}
+              aria-label="Section detail"
+              onTouchStart={(e) => {
+                touchStartYRef.current = e.touches[0]?.clientY ?? null;
+              }}
+              onTouchEnd={(e) => {
+                const startY = touchStartYRef.current;
+                const endY = e.changedTouches[0]?.clientY;
+                if (
+                  startY !== null &&
+                  endY !== undefined &&
+                  startY < 140 &&
+                  endY - startY > 90 &&
+                  window.innerWidth < 640
+                ) {
+                  router.push(planCloseHref, { scroll: false });
+                }
+                touchStartYRef.current = null;
+              }}
+              className="fixed inset-0 z-40 overflow-y-auto bg-panel animate-sheet-up sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[80%] sm:max-w-[480px] sm:border-l sm:border-line-strong sm:animate-panel-slide min-[960px]:w-[480px] min-[1200px]:static min-[1200px]:z-auto min-[1200px]:w-auto min-[1200px]:max-w-none min-[1200px]:sticky min-[1200px]:top-0 min-[1200px]:h-screen"
+            >
+              <div
+                aria-hidden="true"
+                className="mx-auto mt-2.5 h-[4px] w-[36px] rounded-[2px] bg-line-strong sm:hidden"
+              />
+              <SectionDetailView
+                key={activeSection.id}
+                roadmapId={activeSectionOriginRoute}
+                roadmapTitle={
+                  merged.originTitleById[activeSectionOriginRoute] ?? plan.name
+                }
+                section={activeSection}
+                prerequisiteSections={activePrereqSections}
+                unlockSections={activeUnlockSections}
+                nextUpTitle={activeNextUpTitle}
+                activePlanId={plan.id}
+                closeHref={planCloseHref}
+                closeLabel={plan.name}
+              />
+            </aside>
+          </>
+        )}
       </div>
 
       {/* Print-only one-column checklist (ui-design.md §11) */}

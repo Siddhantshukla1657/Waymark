@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useWaymark } from "@/components/layout/StorageProvider";
-import { computeNextUp } from "@/engine/next-up";
+import {
+  buildAllSectionsMap,
+  computePlanSummary,
+  computeRoadmapSummary,
+} from "@/engine/plan-summary";
+import {
+  organizePlansForDisplay,
+  resolveContinuePlan,
+} from "@/storage/plans";
 import type {
   RoadmapKind,
   Section,
@@ -14,6 +22,14 @@ import { KindGlyph, StateBadge } from "@/components/trail/SectionMarker";
 import { Blaze } from "@/components/ui/Blaze";
 import { RoadmapEmblem } from "@/components/ui/Emblems";
 import { primaryButtonClass } from "@/components/ui/Controls";
+import { Icon } from "@/components/ui/Icons";
+
+export interface DirectorySectionMeta {
+  sectionId: string;
+  orderHint: number;
+  minPath: boolean;
+  trackId?: string;
+}
 
 export interface DirectoryRoadmapPreview {
   id: string;
@@ -24,6 +40,7 @@ export interface DirectoryRoadmapPreview {
   live: boolean;
   totalHours: number;
   sections: Section[];
+  sectionMeta?: DirectorySectionMeta[];
 }
 
 interface HomeDirectoryProps {
@@ -53,6 +70,14 @@ export function HomeDirectory({
   const liveRoadmaps = useMemo(
     () => roadmaps.filter((r) => r.live),
     [roadmaps]
+  );
+  const roadmapById = useMemo(
+    () => new Map(liveRoadmaps.map((r) => [r.id, r])),
+    [liveRoadmaps]
+  );
+  const allSectionsById = useMemo(
+    () => buildAllSectionsMap(liveRoadmaps),
+    [liveRoadmaps]
   );
   const [previewId, setPreviewId] = useState<string>(
     () =>
@@ -91,34 +116,92 @@ export function HomeDirectory({
     [hydrated, snapshot.progress.assumedKnown]
   );
 
+  const organizedPlans = useMemo(
+    () =>
+      hydrated ? organizePlansForDisplay(snapshot.plans.plans) : [],
+    [hydrated, snapshot.plans.plans]
+  );
+
   const continueTarget = useMemo(() => {
     if (!hydrated || Object.keys(completedMap).length === 0) return null;
-    const preferredId =
-      snapshot.settings.lastRoadmapId ?? liveRoadmaps[0]?.id ?? null;
+
+    const { plan, roadmapId } = resolveContinuePlan(
+      snapshot.plans.plans,
+      snapshot.settings.lastPlanId,
+      snapshot.settings.lastRoadmapId,
+      snapshot.settings.lastSectionPlanId
+    );
+
+    if (plan && plan.roadmapIds.length >= 2) {
+      const summary = computePlanSummary(
+        plan,
+        roadmapById,
+        allSectionsById,
+        completedMap,
+        assumedSet
+      );
+      if (summary) {
+        const planHref = `/plans/view/?id=${encodeURIComponent(plan.id)}`;
+        return {
+          title: plan.name,
+          isMerged: true,
+          nextUp: summary.nextUp,
+          doneCount: summary.doneCount,
+          totalCount: summary.totalCount,
+          primaryHref: planHref,
+          planHref,
+        };
+      }
+    }
+
+    const resolvedRoadmapId = roadmapId ?? liveRoadmaps[0]?.id ?? null;
     const targetRoadmap =
-      liveRoadmaps.find((r) => r.id === preferredId) ?? liveRoadmaps[0];
+      (resolvedRoadmapId ? roadmapById.get(resolvedRoadmapId) : undefined) ??
+      liveRoadmaps[0];
     if (!targetRoadmap) return null;
 
-    const nextUp = computeNextUp(
-      targetRoadmap.sections,
+    const matchingSingular =
+      plan && plan.roadmapIds.length === 1 && plan.roadmapIds[0] === targetRoadmap.id
+        ? plan
+        : undefined;
+    const summary = computeRoadmapSummary(
+      targetRoadmap,
       completedMap,
-      assumedSet
+      assumedSet,
+      matchingSingular
+        ? {
+            hoursPerWeek: matchingSingular.hoursPerWeek,
+            minPathOnly: matchingSingular.minPathOnly,
+            selectedTracks: matchingSingular.selectedTracks?.[targetRoadmap.id],
+            deadline: matchingSingular.deadline,
+          }
+        : undefined
     );
-    const doneCount = targetRoadmap.sections.filter((s) =>
-      Object.prototype.hasOwnProperty.call(completedMap, s.id)
-    ).length;
+    const trailHref = `/roadmaps/${targetRoadmap.id}/`;
+    const primaryHref = summary.nextUp.primary
+      ? `/roadmaps/${targetRoadmap.id}/${summary.nextUp.primary.id}/`
+      : trailHref;
 
     return {
-      roadmap: targetRoadmap,
-      nextUp,
-      doneCount,
+      title: matchingSingular?.name ?? targetRoadmap.title,
+      isMerged: false,
+      nextUp: summary.nextUp,
+      doneCount: summary.doneCount,
+      totalCount: summary.totalCount,
+      primaryHref,
+      planHref: trailHref,
     };
   }, [
     hydrated,
     completedMap,
     assumedSet,
+    snapshot.plans.plans,
+    snapshot.settings.lastPlanId,
     snapshot.settings.lastRoadmapId,
+    snapshot.settings.lastSectionPlanId,
     liveRoadmaps,
+    roadmapById,
+    allSectionsById,
   ]);
 
   const activePreview =
@@ -385,6 +468,28 @@ export function HomeDirectory({
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 md:px-8 lg:py-12">
+      {showHero && (
+        <aside
+          role="note"
+          aria-label="Browser storage notice"
+          className="mb-8 flex items-start gap-3 rounded-[6px] border border-line-strong border-l-4 border-l-next bg-panel px-4 py-3 text-[15px] leading-[22px] text-ink"
+        >
+          <Icon name="info" size={20} className="mt-0.5 text-ink" />
+          <p className="min-w-0">
+            <strong className="font-semibold">Local browser storage:</strong>{" "}
+            This app stores your data in browser storage. Please grant storage
+            permission, and export periodically from{" "}
+            <Link
+              href="/backup/"
+              className="font-medium text-link underline underline-offset-2 hover:opacity-80"
+            >
+              Backup
+            </Link>{" "}
+            to avoid losing your data on a browser reset or cache clear.
+          </p>
+        </aside>
+      )}
+
       {/* Returning student Continue block (ui-design.md §6.1) */}
       {continueTarget && (
         <section
@@ -402,7 +507,7 @@ export function HomeDirectory({
                     {continueTarget.nextUp.primary.title}
                   </p>
                   <p className="type-small flex flex-wrap gap-x-[12px] text-ink-soft tabular-nums">
-                    <span>{continueTarget.roadmap.title}</span>
+                    <span>{continueTarget.title}</span>
                     <span>
                       {KIND_LABELS[continueTarget.nextUp.primary.kind]}
                     </span>
@@ -414,29 +519,29 @@ export function HomeDirectory({
               ) : (
                 <>
                   <p className="type-h2 text-ink">
-                    All {continueTarget.roadmap.title} sections completed
+                    All {continueTarget.title} sections completed
                   </p>
                   <p className="type-small text-ink-soft tabular-nums">
-                    {continueTarget.doneCount} of{" "}
-                    {continueTarget.roadmap.sections.length} completed
+                    {continueTarget.doneCount} of {continueTarget.totalCount}{" "}
+                    completed
                   </p>
                 </>
               )}
             </div>
 
             <Link
-              href={
-                continueTarget.nextUp.primary
-                  ? `/roadmaps/${continueTarget.roadmap.id}/${continueTarget.nextUp.primary.id}/`
-                  : `/roadmaps/${continueTarget.roadmap.id}/`
-              }
+              href={continueTarget.primaryHref}
               className={primaryButtonClass}
             >
-              {continueTarget.nextUp.primary ? "Open section" : "Review trail"}
+              {continueTarget.nextUp.primary
+                ? "Continue learning"
+                : continueTarget.isMerged
+                  ? "Review plan"
+                  : "Review trail"}
             </Link>
           </div>
 
-          {snapshot.plans.plans.length > 0 && (
+          {organizedPlans.length > 0 && (
             <div className="mt-5 border-t border-line pt-4">
               <div className="mb-2 flex items-baseline justify-between gap-2">
                 <h3 className="type-small font-semibold text-ink-soft">
@@ -450,7 +555,7 @@ export function HomeDirectory({
                 </Link>
               </div>
               <ul className="divide-y divide-line">
-                {snapshot.plans.plans.slice(0, 3).map((plan) => {
+                {organizedPlans.slice(0, 3).map((plan) => {
                   const href =
                     plan.roadmapIds.length >= 2
                       ? `/plans/view/?id=${encodeURIComponent(plan.id)}`
