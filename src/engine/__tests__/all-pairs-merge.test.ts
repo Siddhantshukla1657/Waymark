@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { getRoadmapOrderedSections, loadAllRoadmaps, loadAllSections } from "@/content/loader";
 import { mergeRoadmaps } from "../merge";
 
-describe("all-pairs merge over real 11 roadmaps", () => {
+describe("all-pairs merge over real 16 roadmaps", () => {
   const sections = loadAllSections();
   const sectionsById = new Map(sections.map((s) => [s.id, s]));
   const roadmaps = loadAllRoadmaps();
 
-  it("loads all 11 launch roadmaps", () => {
-    expect(roadmaps.length).toBe(11);
+  it("loads all 16 roadmaps", () => {
+    expect(roadmaps.length).toBe(16);
   });
 
   it("merges every pair of roadmaps cleanly with zero cycles or duplicates", () => {
@@ -49,6 +49,6 @@ describe("all-pairs merge over real 11 roadmaps", () => {
         }
       }
     }
-    expect(pairCount).toBe(55);
+    expect(pairCount).toBe(120);
   });
 });

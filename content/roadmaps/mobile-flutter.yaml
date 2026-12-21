@@ -1,0 +1,89 @@
+id: mobile-flutter
+title: Mobile Application Development Using Flutter
+audience: For building cross-platform Android and iOS apps from a single Dart codebase with Flutter.
+description: A complete four-phase Flutter path from Dart essentials, widgets, layout, theming, and Riverpod state management to networking, Firebase, testing, DevTools performance, native plugins, CI/CD, and four portfolio apps.
+kind: tech
+reviewedBy: Waymark Core
+lastReviewed: 2026-12-21
+sections:
+  - sectionId: terminal-and-shell
+    orderHint: 10
+    minPath: true
+  - sectionId: git-basics
+    orderHint: 20
+    minPath: true
+  - sectionId: networking-and-dns
+    orderHint: 30
+    minPath: true
+  - sectionId: flutter-environment-tooling-and-the-flutter-cli
+    orderHint: 40
+    minPath: true
+  - sectionId: flutter-dart-language-essentials
+    orderHint: 50
+    minPath: true
+  - sectionId: flutter-asynchronous-dart
+    orderHint: 60
+    minPath: true
+  - sectionId: flutter-widgets-and-the-widget-tree
+    orderHint: 70
+    minPath: true
+  - sectionId: flutter-layout-and-responsive-design
+    orderHint: 80
+    minPath: true
+  - sectionId: flutter-theming-material-3-assets-and-accessibility-basics
+    orderHint: 90
+    minPath: true
+  - sectionId: flutter-project1-recipe-showcase
+    orderHint: 100
+    minPath: true
+  - sectionId: flutter-user-input-and-forms
+    orderHint: 110
+    minPath: true
+  - sectionId: flutter-navigation-and-routing
+    orderHint: 120
+    minPath: true
+  - sectionId: flutter-state-management
+    orderHint: 130
+    minPath: true
+  - sectionId: flutter-local-persistence
+    orderHint: 140
+    minPath: true
+  - sectionId: flutter-project2-expense-tracker
+    orderHint: 150
+    minPath: true
+  - sectionId: http-and-the-web
+    orderHint: 160
+    minPath: true
+  - sectionId: flutter-networking-and-json
+    orderHint: 170
+    minPath: true
+  - sectionId: flutter-app-architecture-and-dependency-injection
+    orderHint: 180
+    minPath: true
+  - sectionId: flutter-animations-and-custom-ui
+    orderHint: 190
+    minPath: true
+  - sectionId: flutter-project3-movie-discovery-app
+    orderHint: 200
+    minPath: true
+  - sectionId: flutter-firebase-backend
+    orderHint: 210
+    minPath: true
+  - sectionId: testing-fundamentals
+    orderHint: 220
+    minPath: true
+  - sectionId: flutter-testing-and-code-quality
+    orderHint: 230
+    minPath: true
+  - sectionId: flutter-performance-and-devtools
+    orderHint: 240
+    minPath: true
+  - sectionId: flutter-platform-integration-and-native-code
+    orderHint: 250
+    minPath: true
+  - sectionId: flutter-internationalisation-release-and-ci-cd
+    orderHint: 260
+    minPath: true
+  - sectionId: flutter-project4-capstone-campus-marketplace
+    orderHint: 270
+    minPath: true

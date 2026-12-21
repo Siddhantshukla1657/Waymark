@@ -1,0 +1,155 @@
+id: python-full-stack
+title: Python full-stack developer
+kind: tech
+audience: For shipping complete web products with React, TypeScript, Django/FastAPI, PostgreSQL, and Docker.
+description: A structured full-stack path connecting HTML, CSS, JavaScript, TypeScript, and React with Python OOP, Django + DRF, FastAPI, Flask, PostgreSQL, Redis, testing, OWASP security, Docker, Nginx, and cloud deployment.
+reviewedBy: Waymark Core
+lastReviewed: "2026-12-21"
+sections:
+  - sectionId: terminal-and-shell
+    orderHint: 10
+    minPath: true
+  - sectionId: git-basics
+    orderHint: 20
+    minPath: true
+  - sectionId: linux-fundamentals
+    orderHint: 30
+    minPath: true
+  - sectionId: networking-and-dns
+    orderHint: 40
+    minPath: true
+  - sectionId: http-and-the-web
+    orderHint: 50
+    minPath: true
+  - sectionId: semantic-html
+    orderHint: 60
+    minPath: true
+  - sectionId: css-layout-and-responsive
+    orderHint: 70
+    minPath: true
+  - sectionId: javascript-core-and-dom
+    orderHint: 80
+    minPath: true
+  - sectionId: async-js-and-fetch
+    orderHint: 90
+    minPath: true
+  - sectionId: typescript-for-frontend
+    orderHint: 100
+    minPath: true
+  - sectionId: react-components-and-state
+    orderHint: 110
+    minPath: true
+  - sectionId: forms-routing-and-data-fetching
+    orderHint: 120
+    minPath: true
+  - sectionId: state-architecture-and-caching
+    orderHint: 130
+    minPath: false
+  - sectionId: web-accessibility-wcag
+    orderHint: 140
+    minPath: true
+  - sectionId: nextjs-and-rendering-patterns
+    orderHint: 150
+    minPath: false
+  - sectionId: python-for-data
+    orderHint: 160
+    minPath: true
+  - sectionId: python-oop-and-modern-features
+    orderHint: 170
+    minPath: true
+  - sectionId: sql-fundamentals
+    orderHint: 180
+    minPath: true
+  - sectionId: sql-query-drills
+    orderHint: 185
+    minPath: false
+  - sectionId: data-modeling
+    orderHint: 190
+    minPath: true
+  - sectionId: orm-and-migrations
+    orderHint: 195
+    minPath: false
+  - sectionId: database-indexing-and-plans
+    orderHint: 200
+    minPath: false
+  - sectionId: transactions-and-concurrency
+    orderHint: 210
+    minPath: false
+  - sectionId: caching-with-redis
+    orderHint: 220
+    minPath: false
+  - sectionId: backend-language-core
+    orderHint: 225
+    minPath: true
+  - sectionId: rest-api-design
+    orderHint: 230
+    minPath: true
+  - sectionId: validation-and-error-handling
+    orderHint: 240
+    minPath: true
+  - sectionId: auth-sessions-and-jwt
+    orderHint: 250
+    minPath: true
+  - sectionId: api-integration-testing
+    orderHint: 252
+    minPath: false
+  - sectionId: backend-rest-api-project
+    orderHint: 255
+    minPath: false
+  - sectionId: async-jobs-and-queues
+    orderHint: 260
+    minPath: false
+  - sectionId: django-core-and-orm
+    orderHint: 270
+    minPath: true
+  - sectionId: django-rest-framework-and-production
+    orderHint: 280
+    minPath: true
+  - sectionId: fastapi-async-apis
+    orderHint: 290
+    minPath: true
+  - sectionId: flask-microframework-and-blueprints
+    orderHint: 300
+    minPath: false
+  - sectionId: testing-fundamentals
+    orderHint: 310
+    minPath: true
+  - sectionId: python-pytest-and-api-testing
+    orderHint: 320
+    minPath: true
+  - sectionId: frontend-ui-testing
+    orderHint: 330
+    minPath: false
+  - sectionId: web-security-owasp
+    orderHint: 340
+    minPath: true
+  - sectionId: docker-containers
+    orderHint: 350
+    minPath: true
+  - sectionId: fullstack-auth-and-cors
+    orderHint: 360
+    minPath: true
+  - sectionId: reverse-proxies-and-tls
+    orderHint: 370
+    minPath: true
+  - sectionId: ci-cd-basics
+    orderHint: 380
+    minPath: true
+  - sectionId: logging-and-observability
+    orderHint: 390
+    minPath: false
+  - sectionId: cloud-compute-storage-iam
+    orderHint: 400
+    minPath: false
+  - sectionId: fullstack-deployment-and-envs
+    orderHint: 410
+    minPath: true
+  - sectionId: system-design-basics
+    orderHint: 420
+    minPath: false
+  - sectionId: python-fullstack-capstone-project
+    orderHint: 430
+    minPath: true
+  - sectionId: python-fullstack-readiness-checkpoint
+    orderHint: 440
+    minPath: false

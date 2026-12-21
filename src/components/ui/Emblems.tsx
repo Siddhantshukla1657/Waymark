@@ -14,6 +14,42 @@ export function EmblemSprite() {
       className="pointer-events-none absolute h-0 w-0 overflow-hidden"
     >
       <defs>
+        {/* AI Forward Deployed Engineer: A compass diamond / deployment node wired to two endpoints */}
+        <symbol id="emblem-ai-forward-deployed-engineer" viewBox="0 0 48 48" fill="none">
+          <path
+            d="M24 8L38 24L24 40L10 24L24 8Z"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          <path d="M10 24H19M29 24H38" stroke="currentColor" strokeWidth="2" />
+          <circle cx="24" cy="24" r="5" fill="var(--done)" />
+        </symbol>
+
+        {/* Python Full-Stack: Interlocking upper/lower bracket tiles with accent node */}
+        <symbol id="emblem-python-full-stack" viewBox="0 0 48 48" fill="none">
+          <rect
+            x="9"
+            y="8"
+            width="20"
+            height="14"
+            rx="3"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <rect
+            x="19"
+            y="26"
+            width="20"
+            height="14"
+            rx="3"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <path d="M24 22V26" stroke="currentColor" strokeWidth="2" />
+          <circle cx="15" cy="14" r="2.5" fill="var(--done)" />
+        </symbol>
+
         {/* Frontend: A window outline with a small pointer wedge in the lower right */}
         <symbol id="emblem-frontend" viewBox="0 0 48 48" fill="none">
           <rect
@@ -236,6 +272,76 @@ export function EmblemSprite() {
           <circle cx="24" cy="24" r="3" fill="var(--done)" />
         </symbol>
 
+        {/* Mobile Flutter: Minimalist phone frame with folded chevron mark */}
+        <symbol id="emblem-mobile-flutter" viewBox="0 0 48 48" fill="none">
+          <rect
+            x="13"
+            y="6"
+            width="22"
+            height="36"
+            rx="3"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <path
+            d="M27 16L19 24L27 32"
+            stroke="var(--done)"
+            strokeWidth="2.5"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+          <path d="M21 37H27" stroke="currentColor" strokeWidth="2" />
+        </symbol>
+
+        {/* Mobile React Native: Minimalist phone frame with atom orbit rings */}
+        <symbol id="emblem-mobile-react-native" viewBox="0 0 48 48" fill="none">
+          <rect
+            x="13"
+            y="6"
+            width="22"
+            height="36"
+            rx="3"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <circle cx="24" cy="23" r="2.2" fill="var(--done)" />
+          <ellipse
+            cx="24"
+            cy="23"
+            rx="7"
+            ry="3"
+            transform="rotate(30 24 23)"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          />
+          <ellipse
+            cx="24"
+            cy="23"
+            rx="7"
+            ry="3"
+            transform="rotate(-30 24 23)"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          />
+          <path d="M21 37H27" stroke="currentColor" strokeWidth="2" />
+        </symbol>
+
+        {/* Mobile SwiftUI: Minimalist phone frame with layered cards */}
+        <symbol id="emblem-mobile-swiftui" viewBox="0 0 48 48" fill="none">
+          <rect
+            x="13"
+            y="6"
+            width="22"
+            height="36"
+            rx="3"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <rect x="18" y="14" width="12" height="7" rx="1" fill="var(--done)" />
+          <path d="M18 26H30M18 31H26" stroke="currentColor" strokeWidth="2" />
+          <path d="M21 37H27" stroke="currentColor" strokeWidth="2" />
+        </symbol>
+
         {/* Cooking: A pot with a lid and two short steam lines */}
         <symbol id="emblem-cooking" viewBox="0 0 48 48" fill="none">
           <path
@@ -258,6 +364,11 @@ export function EmblemSprite() {
 }
 
 const KNOWN_EMBLEMS = new Set([
+  "ai-forward-deployed-engineer",
+  "python-full-stack",
+  "mobile-flutter",
+  "mobile-react-native",
+  "mobile-swiftui",
   "frontend",
   "backend",
   "full-stack",

@@ -1,0 +1,104 @@
+id: mobile-react-native
+title: Mobile Application Development Using React Native
+audience: For building native Android and iOS apps using React, TypeScript, Expo, and the New Architecture.
+description: A complete four-phase React Native path reusing Waymark's JS/TS/React foundations and adding Expo Router, native styling, FlashList, forms, on-device storage, TanStack Query, Reanimated gestures, device APIs, auth, testing, EAS shipping, and four portfolio apps.
+kind: tech
+reviewedBy: Waymark Core
+lastReviewed: 2026-12-21
+sections:
+  - sectionId: terminal-and-shell
+    orderHint: 10
+    minPath: true
+  - sectionId: git-basics
+    orderHint: 20
+    minPath: true
+  - sectionId: networking-and-dns
+    orderHint: 30
+    minPath: true
+  - sectionId: http-and-the-web
+    orderHint: 40
+    minPath: true
+  - sectionId: semantic-html
+    orderHint: 50
+    minPath: true
+  - sectionId: css-layout-and-responsive
+    orderHint: 60
+    minPath: true
+  - sectionId: javascript-core-and-dom
+    orderHint: 70
+    minPath: true
+  - sectionId: async-js-and-fetch
+    orderHint: 80
+    minPath: true
+  - sectionId: typescript-for-frontend
+    orderHint: 90
+    minPath: true
+  - sectionId: react-components-and-state
+    orderHint: 100
+    minPath: true
+  - sectionId: forms-routing-and-data-fetching
+    orderHint: 110
+    minPath: true
+  - sectionId: rn-environment-expo-and-how-react-native-works
+    orderHint: 120
+    minPath: true
+  - sectionId: rn-core-components-and-styling
+    orderHint: 130
+    minPath: true
+  - sectionId: rn-lists-and-scrolling-performance
+    orderHint: 140
+    minPath: true
+  - sectionId: rn-theming-design-systems-and-accessibility
+    orderHint: 150
+    minPath: true
+  - sectionId: rn-project1-travel-bucket-list
+    orderHint: 160
+    minPath: true
+  - sectionId: rn-forms-input-and-keyboard-handling
+    orderHint: 170
+    minPath: true
+  - sectionId: rn-navigation-with-expo-router
+    orderHint: 180
+    minPath: true
+  - sectionId: state-architecture-and-caching
+    orderHint: 190
+    minPath: true
+  - sectionId: rn-on-device-storage
+    orderHint: 200
+    minPath: true
+  - sectionId: rn-project2-workout-logger
+    orderHint: 210
+    minPath: true
+  - sectionId: rn-networking-and-server-state
+    orderHint: 220
+    minPath: true
+  - sectionId: rn-animations-and-gestures
+    orderHint: 230
+    minPath: true
+  - sectionId: rn-native-device-apis
+    orderHint: 240
+    minPath: true
+  - sectionId: rn-project3-local-events-explorer
+    orderHint: 250
+    minPath: true
+  - sectionId: rn-authentication-and-backend
+    orderHint: 260
+    minPath: true
+  - sectionId: rn-native-modules-and-the-new-architecture
+    orderHint: 270
+    minPath: true
+  - sectionId: testing-fundamentals
+    orderHint: 280
+    minPath: true
+  - sectionId: rn-testing
+    orderHint: 290
+    minPath: true
+  - sectionId: rn-performance-and-debugging
+    orderHint: 300
+    minPath: true
+  - sectionId: rn-shipping-with-eas
+    orderHint: 310
+    minPath: true
+  - sectionId: rn-project4-capstone-real-time-community-app
+    orderHint: 320
+    minPath: true

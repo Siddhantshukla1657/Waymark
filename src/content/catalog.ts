@@ -10,6 +10,20 @@ export interface PlannedRoadmapStub {
 
 export const PLANNED_ROADMAPS: PlannedRoadmapStub[] = [
   {
+    id: "ai-forward-deployed-engineer",
+    title: "AI forward deployed engineer",
+    kind: "tech",
+    audience: "For shipping production AI systems, RAG, agents, and integrations inside customer environments.",
+    estimatedWeeksAt8h: "~42 wk",
+  },
+  {
+    id: "python-full-stack",
+    title: "Python full-stack developer",
+    kind: "tech",
+    audience: "For shipping complete web products with React, TypeScript, Django/FastAPI, PostgreSQL, and Docker.",
+    estimatedWeeksAt8h: "~40 wk",
+  },
+  {
     id: "frontend",
     title: "Frontend engineer",
     kind: "tech",
@@ -29,6 +43,27 @@ export const PLANNED_ROADMAPS: PlannedRoadmapStub[] = [
     kind: "tech",
     audience: "For shipping complete web products across UI, API, and deployment.",
     estimatedWeeksAt8h: "~34 wk",
+  },
+  {
+    id: "mobile-flutter",
+    title: "Mobile Application Development Using Flutter",
+    kind: "tech",
+    audience: "For building cross-platform Android and iOS apps from a single Dart codebase with Flutter.",
+    estimatedWeeksAt8h: "~28 wk",
+  },
+  {
+    id: "mobile-react-native",
+    title: "Mobile Application Development Using React Native",
+    kind: "tech",
+    audience: "For building native Android and iOS apps using React, TypeScript, Expo, and the New Architecture.",
+    estimatedWeeksAt8h: "~30 wk",
+  },
+  {
+    id: "mobile-swiftui",
+    title: "Mobile Application Development Using SwiftUI",
+    kind: "tech",
+    audience: "For building native iPhone, iPad, and Apple platform apps using Swift, SwiftUI, and SwiftData.",
+    estimatedWeeksAt8h: "~28 wk",
   },
   {
     id: "dsa-interview",

@@ -16,7 +16,7 @@ Every section has a single global identity and global prerequisite list. Roadmap
 - [Core Principles](#core-principles)
 - [System Architecture](#system-architecture)
 - [Data Model and Global Graph](#data-model-and-global-graph)
-- [Roadmap Library (11 Paths, 127 Sections)](#roadmap-library-11-paths-127-sections)
+- [Roadmap Library (16 Paths, 208 Sections)](#roadmap-library-16-paths-208-sections)
 - [Features and Functionality](#features-and-functionality)
 - [Pure Engine Internals](#pure-engine-internals)
 - [Browser Storage, Backup, and Share Links](#browser-storage-backup-and-share-links)
@@ -31,7 +31,7 @@ Every section has a single global identity and global prerequisite list. Roadmap
 ## Screenshots
 
 ### Roadmap Library & Live Trail Preview
-Browse all 11 roadmaps by category with weekly pacing estimates and a live sticky trail preview on hover or focus:
+Browse all 16 roadmaps by category with weekly pacing estimates and a live sticky trail preview on hover or focus:
 
 ![Waymark Roadmap Library and Live Trail Preview](./screenshots/home-directory.png)
 
@@ -51,7 +51,7 @@ First-paint light/dark theming alongside side-by-side specialization tracks (suc
 ![Waymark Dark Theme and Cybersecurity Specialization Tracks](./screenshots/cybersecurity-dark.png)
 
 ### Global Search & Filtering
-Instant search across all 127 sections with roadmap, kind, stage, and completion filters:
+Instant search across all 208 sections with roadmap, kind, stage, and completion filters:
 
 ![Waymark Search and Filtering](./screenshots/search-view.png)
 
@@ -76,7 +76,7 @@ flowchart TD
     Content["Content Files (content/sections/*.md + content/roadmaps/*.yaml)"] --> Validator["Build Validator (scripts/validate-content.ts)"]
     Validator -->|Zod schema, DAG cycles, word counts| Loader["Build Loader (src/content/loader.ts)"]
     Loader --> NextBuild["Next.js Static Export (next build)"]
-    NextBuild --> StaticOut["Static Site Output (out/: 211 HTML Pages + Assets)"]
+    NextBuild --> StaticOut["Static Site Output (out/: 403 HTML Pages + Assets)"]
     StaticOut --> Browser["Student Browser"]
 
     subgraph Browser["Student Browser (Zero Backend)"]
@@ -92,12 +92,12 @@ flowchart TD
 
 | Layer | Technology | Role |
 |---|---|---|
-| Framework | Next.js 16 (App Router, `output: "export"`) | Static HTML generation across 211 pre-rendered routes |
+| Framework | Next.js 16 (App Router, `output: "export"`) | Static HTML generation across 403 pre-rendered routes |
 | Language | TypeScript (strict mode) | Shared types across content schemas, pure engine, storage, and UI |
 | Styling | Tailwind CSS v4 (`@theme inline`) + CSS variables | Design-token-bound styling with separate light and dark palettes |
 | Fonts | `next/font/local` (`Barlow`, `Barlow Condensed`, `Source Serif 4`) | Self-hosted WOFF2 fonts in `src/fonts/` with zero external network requests |
 | Content Parsing | `gray-matter`, `yaml`, `marked`, `zod` | Build-time frontmatter parsing, Markdown rendering, and strict validation |
-| Testing | Vitest + `fast-check` | Unit, contrast, backup, property-based merge, and 55-pair matrix tests |
+| Testing | Vitest + `fast-check` | Unit, contrast, backup, property-based merge, and 120-pair matrix tests |
 
 ---
 
@@ -182,15 +182,20 @@ stateDiagram-v2
 
 ---
 
-## Roadmap Library (11 Paths, 127 Sections)
+## Roadmap Library (16 Paths, 208 Sections)
 
-Waymark ships with 11 complete roadmaps (9 technology paths and 2 craft paths) backed by 127 deduplicated global sections. Shared foundational topics (`terminal-and-shell`, `git-basics`, `linux-fundamentals`, `networking-and-dns`, `http-and-the-web`, `sql-fundamentals`, `data-modeling`, `testing-fundamentals`, `docker-containers`, `web-security-owasp`, `ci-cd-basics`, and others) are authored once and reused across paths.
+Waymark ships with 16 complete roadmaps (14 technology paths and 2 craft paths) backed by 208 deduplicated global sections. Shared foundational topics (`terminal-and-shell`, `git-basics`, `linux-fundamentals`, `networking-and-dns`, `http-and-the-web`, `sql-fundamentals`, `data-modeling`, `testing-fundamentals`, `docker-containers`, `web-security-owasp`, `ci-cd-basics`, and others) are authored once and reused across paths.
 
 | Roadmap ID | Title | Kind | Special Capabilities | Reviewer Status |
 |---|---|---|---|---|
-| `backend` | Backend engineer | Tech | Shared computing/SQL foundations, API testing practice, REST API project, depth scaling | Waymark Core |
+| `ai-forward-deployed-engineer` | AI forward deployed engineer | Tech | Featured #1 path: deployment lifecycle, enterprise OAuth/SSO/MCP, messy data pipelines, ACL-aware RAG, LoRA fine-tuning, evals/tracing, AI security, discovery, capstone, and interview checkpoint | Waymark Core |
+| `python-full-stack` | Python full-stack developer | Tech | Featured #2 path: React/TypeScript frontend, Python OOP/async, Django + DRF, FastAPI, Flask, PostgreSQL, Redis, pytest, Docker/Nginx/CI, capstone, and readiness checkpoint | Waymark Core |
 | `frontend` | Frontend engineer | Tech | Semantic HTML/CSS drills, TypeScript, React, WCAG 2.2 AA, Next.js, Core Web Vitals | Waymark Core |
+| `backend` | Backend engineer | Tech | Shared computing/SQL foundations, API testing practice, REST API project, depth scaling | Waymark Core |
 | `full-stack` | Full stack engineer | Tech | Peer path combining frontend, backend, CORS/cookie auth, deployment, and capstone | Waymark Core |
+| `mobile-flutter` | Mobile Application Development Using Flutter | Tech | Dart, widgets, layout, theming, Riverpod, drift/SQLite, networking, Firebase, testing, DevTools, native plugins, CI/CD, and 4 portfolio apps | Waymark Core |
+| `mobile-react-native` | Mobile Application Development Using React Native | Tech | Reuses JS/TS/React foundations; Expo Router, FlashList, forms, MMKV/SQLite, TanStack Query, Reanimated, device APIs, EAS, and 4 portfolio apps | Waymark Core |
+| `mobile-swiftui` | Mobile Application Development Using SwiftUI | Tech | Xcode, Swift, SwiftUI layout/state, NavigationStack, SwiftData, concurrency, URLSession, Swift Charts, system frameworks, UIKit interop, App Store, and 4 portfolio apps | Waymark Core |
 | `dsa-interview` | DSA and interview prep | Tech | Big-O, patterns, trees/graphs, DP, timed problem sprints, LLD/STAR mock checkpoint | Waymark Core |
 | `data-analyst` | Data analyst | Tech | Spreadsheets, SQL drills, Python/pandas, A/B testing, BI star schemas, window functions | Waymark Core |
 | `ml-ai` | ML / AI engineer | Tech | Linear algebra/calculus intuition, scikit-learn, leakage, PyTorch, RAG, evals, FastAPI serving | Waymark Core |
@@ -277,7 +282,7 @@ Waymark ships with 11 complete roadmaps (9 technology paths and 2 craft paths) b
 
 ### 15. Search and Filtering
 - Implemented in [SearchClient.tsx](file:///c:/Users/Siddhant/Documents/GitHub/Waymark/src/components/search/SearchClient.tsx) on `/search/` (also reachable via `/` from any trail).
-- Searches titles, summaries, and quick-note text across all 127 sections, filtering by **Roadmap**, **Kind**, **Stage**, and **Not completed only**, showing each section once with all parent roadmaps and live local completion status.
+- Searches titles, summaries, and quick-note text across all 208 sections, filtering by **Roadmap**, **Kind**, **Stage**, and **Not completed only**, showing each section once with all parent roadmaps and live local completion status.
 
 ### 16. Personal Notes
 - Implemented in [PersonalNotesBox.tsx](file:///c:/Users/Siddhant/Documents/GitHub/Waymark/src/components/section/PersonalNotesBox.tsx).
@@ -373,13 +378,13 @@ Waymark uses a custom light and dark palette defined in [globals.css](file:///c:
 |---|---|---|
 | `/` | `src/app/page.tsx` | Home page with Continue block, My plans summary, Roadmap directory, and desktop live preview |
 | `/roadmaps/` | `src/app/roadmaps/page.tsx` | Full Technology & Craft roadmap library |
-| `/roadmaps/[roadmap]/` | `src/app/roadmaps/[roadmap]/page.tsx` | Static trail view for each of the 11 roadmaps (`Foundations`, `Core`, `Depth`, `Notes`, `Plan settings`) |
-| `/roadmaps/[roadmap]/[section]/` | `src/app/roadmaps/[roadmap]/[section]/page.tsx` | Trail + open section detail panel (188 pre-rendered section-in-roadmap pages) |
+| `/roadmaps/[roadmap]/` | `src/app/roadmaps/[roadmap]/page.tsx` | Static trail view for each of the 16 roadmaps (`Foundations`, `Core`, `Depth`, `Notes`, `Plan settings`) |
+| `/roadmaps/[roadmap]/[section]/` | `src/app/roadmaps/[roadmap]/[section]/page.tsx` | Trail + open section detail panel (371 pre-rendered section-in-roadmap pages) |
 | `/merge/` | `src/app/merge/page.tsx` | Interactive 2–5 roadmap merge builder with Focus Split sliders and overlap calculation |
 | `/plans/` | `src/app/plans/page.tsx` | Manage, rename, duplicate, and delete saved single or merged plans |
 | `/plans/view/` | `src/app/plans/view/page.tsx` | Client-rendered merged plan trail workspace (`?id=<planId>`) with origin labels |
 | `/backup/` | `src/app/backup/page.tsx` | JSON export, validated import preview, `#import=` share link generator/reader, and reset |
-| `/search/` | `src/app/search/page.tsx` | Full-text and faceted search (`roadmap`, `kind`, `stage`, `not completed`) across 127 sections |
+| `/search/` | `src/app/search/page.tsx` | Full-text and faceted search (`roadmap`, `kind`, `stage`, `not completed`) across 208 sections |
 | `/manifest.webmanifest` | `src/app/manifest.ts` | Web App Manifest for standalone installation |
 | `/sitemap.xml` & `/robots.txt` | `src/app/sitemap.ts`, `src/app/robots.ts` | Static search engine metadata |
 
@@ -390,8 +395,8 @@ Waymark uses a custom light and dark palette defined in [globals.css](file:///c:
 ```text
 Waymark/
 ├── content/
-│   ├── roadmaps/               # 11 roadmap YAML files (metadata, tracks, section refs)
-│   └── sections/               # 127 global section Markdown files with YAML frontmatter
+│   ├── roadmaps/               # 16 roadmap YAML files (metadata, tracks, section refs)
+│   └── sections/               # 208 global section Markdown files with YAML frontmatter
 ├── public/
 │   └── sw.js                   # Offline caching service worker
 ├── scripts/
@@ -434,9 +439,9 @@ Open `http://localhost:3000` in your browser.
 | Command | Description |
 |---|---|
 | `npm run dev` | Starts the Next.js development server |
-| `npm run validate:content` | Validates all 127 section files and 11 roadmaps (Zod schemas, global DAG acyclicity, word counts, visual blocks, recaps) |
+| `npm run validate:content` | Validates all 208 section files and 16 roadmaps (Zod schemas, global DAG acyclicity, word counts, visual blocks, recaps) |
 | `npm run typecheck` | Runs strict TypeScript compiler checks (`tsc --noEmit`) |
-| `npm test` | Runs the Vitest unit, property-based, contrast, and 55-pair merge test suites |
+| `npm test` | Runs the Vitest unit, property-based, contrast, and 120-pair merge test suites |
 | `npm run build` | Runs `npm run validate:content` followed by `next build` to generate the static export in `out/` |
 | `npm run start` | Serves the generated static `out/` directory locally via `npx serve out` |
 | `npm run report:review` | Lists sections older than 12 months and roadmaps flagged for practitioner review |
@@ -451,6 +456,6 @@ Current automated verification coverage across `src/engine/__tests__/` and `src/
 - **Graph Utilities (`graph.test.ts`):** Acyclic verification, cycle path detection, topological sorting with stage/order hints, transitive prerequisites, and direct unlocks.
 - **Next Up (`next-up.test.ts`):** Ready section selection, up to 2 parallel alternatives, prerequisite unlocking, out-of-order completion handling, and all-done state.
 - **Time Planner (`planner.test.ts`):** Minimum-path prerequisite auto-closure, `0.8x–1.4x` week ranges, deadline gap math, past-deadline and fully-completed edge cases, and experience-level assumed-known candidates.
-- **Merge Engine (`merge.test.ts` & `all-pairs-merge.test.ts`):** Overlap deduplication, hours saved, focus-split ordering shifts, `fast-check` property invariants (50 randomized runs), and an exhaustive matrix merge across all **55 pairs** of the 11 real roadmaps.
+- **Merge Engine (`merge.test.ts` & `all-pairs-merge.test.ts`):** Overlap deduplication, hours saved, focus-split ordering shifts, `fast-check` property invariants (50 randomized runs), and an exhaustive matrix merge across all **120 pairs** of the 16 real roadmaps.
 - **Design Contrast (`contrast.test.ts`):** Programmatic WCAG `>= 4.5:1` contrast verification across all foreground/background token pairs in both light and dark themes.
 - **Storage & Backup (`schema.test.ts` & `backup.test.ts`):** Schema validation, non-Waymark and newer-version rejection, merge preserving earlier completion dates, and `#import=` fragment round-tripping.

@@ -1,0 +1,158 @@
+id: ai-forward-deployed-engineer
+title: AI forward deployed engineer
+kind: tech
+audience: For shipping production AI systems, RAG, agents, and integrations inside customer environments.
+description: A practical path from Python, SQL, and enterprise integrations to messy data pipelines, classical ML evaluation, permission-aware RAG, agents, fine-tuning, evals, AI security, cloud deployment, customer discovery, and FDE interview prep.
+reviewedBy: Waymark Core
+lastReviewed: "2026-12-21"
+sections:
+  - sectionId: terminal-and-shell
+    orderHint: 10
+    minPath: true
+  - sectionId: git-basics
+    orderHint: 20
+    minPath: true
+  - sectionId: linux-fundamentals
+    orderHint: 30
+    minPath: true
+  - sectionId: fde-role-and-deployment-lifecycle
+    orderHint: 40
+    minPath: true
+  - sectionId: networking-and-dns
+    orderHint: 50
+    minPath: true
+  - sectionId: http-and-the-web
+    orderHint: 60
+    minPath: true
+  - sectionId: python-for-data
+    orderHint: 70
+    minPath: true
+  - sectionId: sql-fundamentals
+    orderHint: 80
+    minPath: true
+  - sectionId: sql-query-drills
+    orderHint: 85
+    minPath: true
+  - sectionId: sql-analytics-window-functions
+    orderHint: 90
+    minPath: false
+  - sectionId: data-modeling
+    orderHint: 100
+    minPath: true
+  - sectionId: orm-and-migrations
+    orderHint: 105
+    minPath: true
+  - sectionId: database-indexing-and-plans
+    orderHint: 108
+    minPath: true
+  - sectionId: backend-language-core
+    orderHint: 110
+    minPath: true
+  - sectionId: rest-api-design
+    orderHint: 120
+    minPath: true
+  - sectionId: validation-and-error-handling
+    orderHint: 130
+    minPath: true
+  - sectionId: auth-sessions-and-jwt
+    orderHint: 140
+    minPath: true
+  - sectionId: testing-fundamentals
+    orderHint: 150
+    minPath: true
+  - sectionId: api-integration-testing
+    orderHint: 152
+    minPath: true
+  - sectionId: caching-with-redis
+    orderHint: 155
+    minPath: true
+  - sectionId: backend-rest-api-project
+    orderHint: 158
+    minPath: true
+  - sectionId: async-jobs-and-queues
+    orderHint: 160
+    minPath: true
+  - sectionId: fde-reliable-integrations-and-enterprise-auth
+    orderHint: 170
+    minPath: true
+  - sectionId: fde-data-pipelines-and-messy-data
+    orderHint: 180
+    minPath: true
+  - sectionId: pandas-and-data-cleaning
+    orderHint: 190
+    minPath: true
+  - sectionId: descriptive-stats-and-ab-testing
+    orderHint: 200
+    minPath: true
+  - sectionId: classical-ml-scikit-learn
+    orderHint: 210
+    minPath: true
+  - sectionId: model-evaluation-and-leakage
+    orderHint: 220
+    minPath: true
+  - sectionId: ml-linear-algebra-and-calculus
+    orderHint: 230
+    minPath: true
+  - sectionId: neural-networks-and-pytorch
+    orderHint: 240
+    minPath: true
+  - sectionId: embeddings-and-rag-systems
+    orderHint: 250
+    minPath: true
+  - sectionId: llm-prompting-evals-and-agents
+    orderHint: 260
+    minPath: true
+  - sectionId: fde-rag-access-control-and-agent-workflows
+    orderHint: 270
+    minPath: true
+  - sectionId: fde-fine-tuning-lora-and-adaptation
+    orderHint: 280
+    minPath: false
+  - sectionId: docker-containers
+    orderHint: 290
+    minPath: true
+  - sectionId: logging-and-observability
+    orderHint: 300
+    minPath: true
+  - sectionId: fde-evals-tracing-and-guardrails
+    orderHint: 310
+    minPath: true
+  - sectionId: web-security-owasp
+    orderHint: 320
+    minPath: true
+  - sectionId: fde-ai-security-and-compliance
+    orderHint: 330
+    minPath: true
+  - sectionId: cloud-compute-storage-iam
+    orderHint: 340
+    minPath: true
+  - sectionId: ci-cd-basics
+    orderHint: 350
+    minPath: true
+  - sectionId: reverse-proxies-and-tls
+    orderHint: 355
+    minPath: false
+  - sectionId: kubernetes-core
+    orderHint: 360
+    minPath: false
+  - sectionId: infrastructure-as-code-terraform
+    orderHint: 370
+    minPath: false
+  - sectionId: monitoring-prometheus-grafana
+    orderHint: 380
+    minPath: false
+  - sectionId: ml-model-serving-and-mlops
+    orderHint: 390
+    minPath: false
+  - sectionId: fde-customer-discovery-and-product-sense
+    orderHint: 400
+    minPath: true
+  - sectionId: system-design-basics
+    orderHint: 410
+    minPath: true
+  - sectionId: fde-deployment-capstone-project
+    orderHint: 420
+    minPath: true
+  - sectionId: fde-interview-and-decomposition-checkpoint
+    orderHint: 430
+    minPath: false

@@ -1,0 +1,89 @@
+id: mobile-swiftui
+title: Mobile Application Development Using SwiftUI
+audience: For building native iPhone, iPad, and Apple platform apps using Swift, SwiftUI, and SwiftData.
+description: A complete four-phase SwiftUI path from Xcode and Swift essentials through layout, state flow, NavigationStack, SwiftData, MVVM, Swift concurrency, URLSession, Swift Charts, system frameworks, UIKit interop, Swift Testing, Instruments, HIG accessibility, App Store release, and four portfolio apps.
+kind: tech
+reviewedBy: Waymark Core
+lastReviewed: 2026-12-21
+sections:
+  - sectionId: terminal-and-shell
+    orderHint: 10
+    minPath: true
+  - sectionId: git-basics
+    orderHint: 20
+    minPath: true
+  - sectionId: networking-and-dns
+    orderHint: 30
+    minPath: true
+  - sectionId: swiftui-xcode-and-the-apple-toolchain
+    orderHint: 40
+    minPath: true
+  - sectionId: swiftui-swift-language-essentials
+    orderHint: 50
+    minPath: true
+  - sectionId: swiftui-views-modifiers-and-composition
+    orderHint: 60
+    minPath: true
+  - sectionId: swiftui-layout
+    orderHint: 70
+    minPath: true
+  - sectionId: swiftui-state-and-data-flow
+    orderHint: 80
+    minPath: true
+  - sectionId: swiftui-lists-forms-and-controls
+    orderHint: 90
+    minPath: true
+  - sectionId: swiftui-project1-reading-list
+    orderHint: 100
+    minPath: true
+  - sectionId: swiftui-navigation
+    orderHint: 110
+    minPath: true
+  - sectionId: swiftui-persistence-with-swiftdata
+    orderHint: 120
+    minPath: true
+  - sectionId: swiftui-app-architecture
+    orderHint: 130
+    minPath: true
+  - sectionId: swiftui-project2-habit-tracker
+    orderHint: 140
+    minPath: true
+  - sectionId: swiftui-swift-concurrency
+    orderHint: 150
+    minPath: true
+  - sectionId: http-and-the-web
+    orderHint: 160
+    minPath: true
+  - sectionId: swiftui-networking
+    orderHint: 170
+    minPath: true
+  - sectionId: swiftui-animations-graphics-and-charts
+    orderHint: 180
+    minPath: true
+  - sectionId: swiftui-project3-weather-dashboard
+    orderHint: 190
+    minPath: true
+  - sectionId: swiftui-apple-system-frameworks
+    orderHint: 200
+    minPath: true
+  - sectionId: swiftui-uikit-interop
+    orderHint: 210
+    minPath: true
+  - sectionId: testing-fundamentals
+    orderHint: 220
+    minPath: true
+  - sectionId: swiftui-testing
+    orderHint: 230
+    minPath: true
+  - sectionId: swiftui-performance-and-instruments
+    orderHint: 240
+    minPath: true
+  - sectionId: swiftui-accessibility-localisation-and-design-hig
+    orderHint: 250
+    minPath: true
+  - sectionId: swiftui-shipping-to-the-app-store
+    orderHint: 260
+    minPath: true
+  - sectionId: swiftui-project4-capstone-study-planner-pro
+    orderHint: 270
+    minPath: true
